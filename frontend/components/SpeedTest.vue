@@ -189,7 +189,6 @@ const store = useMainStore();
 const isDarkMode = computed(() => store.isDarkMode);
 const isMobile = computed(() => store.isMobile);
 const lang = computed(() => store.lang);
-const isSignedIn = computed(() => store.isSignedIn);
 
 // 状态管理
 const state = reactive({
@@ -432,42 +431,6 @@ const engineMethods = {
   }
 };
 
-// 成就处理
-const achievementHandler = {
-  checkAndUpdate() {
-    if (state.speedTest.status !== "finished") return;
-
-    const achievements = this.getQualifiedAchievements();
-    this.triggerAchievementsWithDelay(achievements);
-  },
-
-  getQualifiedAchievements() {
-    const { downloadSpeed, uploadSpeed } = state.speedTest;
-    const achievements = [];
-
-    if (downloadSpeed >= 100) achievements.push('BarelyEnough');
-    if (downloadSpeed >= 500) achievements.push('RapidPace');
-    if (downloadSpeed >= 1000) achievements.push('TorrentFlow');
-    if (uploadSpeed >= 50) achievements.push('SteadyGoing');
-    if (uploadSpeed >= 200) achievements.push('TooFastTooSimple');
-    if (uploadSpeed >= 1000) achievements.push('SwiftAscent');
-
-    return achievements.filter(achievement =>
-      !store.userAchievements[achievement].achieved);
-  },
-
-  triggerAchievementsWithDelay(achievements, delay = 2000) {
-    if (!achievements.length) return;
-
-    const achievement = achievements.shift();
-    store.setTriggerUpdateAchievements(achievement);
-
-    if (achievements.length) {
-      setTimeout(() => this.triggerAchievementsWithDelay(achievements, delay), delay);
-    }
-  }
-};
-
 // 将方法直接暴露给模板使用
 const updateSpeedTestColor = (status) => {
   const colorMap = {
@@ -524,10 +487,6 @@ const setupTestEngine = async () => {
 
     // 清理引擎实例
     testEngine = null;
-
-    if (isSignedIn.value) {
-      achievementHandler.checkAndUpdate();
-    }
   };
 
   testEngine.onError = (e) => {

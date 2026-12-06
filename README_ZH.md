@@ -50,7 +50,7 @@ HTTPS IPv4 回显接口按以下顺序尝试：`ipv4.icanhazip.com`、`api.ip.sb
 - Whois 查询、MAC 地址查询、浏览器指纹
 - 网络安全检查清单、独立的 IP 查询小工具
 - 暗黑模式、简约模式、PWA、键盘快捷键
-- 英文、中文、法文、土耳其文界面
+- 中英文界面
 
 ## 项目结构
 
@@ -98,9 +98,7 @@ Dockerfile 会构建前端并在容器内同时启动前后端服务。注意仓
 | 功能 | Node.js / Docker | Netlify |
 | --- | --- | --- |
 | IP 卡片、配置、CF Radar | 支持 | 支持 |
-| 用户信息与成就 | 支持 | 支持 |
 | DNS 解析器、Whois、MAC 查询 | 支持 | 支持 |
-| 不可见性测试 | 支持（需 `IPCHECKING_API_KEY`） | 支持（需 `IPCHECKING_API_KEY`） |
 | 地图图片 | 支持（需 `GOOGLE_MAP_API_KEY`） | 支持（需 `GOOGLE_MAP_API_KEY`） |
 | MaxMind 数据库查询 | 支持 | 不支持（返回 503） |
 | 限流与延迟（`SECURITY_*`） | 支持 | 不支持 |
@@ -129,7 +127,7 @@ MaxMind 查询与限流中间件属于 Node.js 服务端，Netlify Function 未�
 
 ## API
 
-Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/api/ipapicom`、`/api/ipsb`、`/api/configs`、`/api/cfradar`、`/api/dnsresolver`、`/api/whois`、`/api/macchecker`、`/api/map`、`/api/getuserinfo` 和 `/api/updateuserachievement`。Function 同时兼容旧版前端使用过的历史接口名。
+Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/api/ipapicom`、`/api/ipsb`、`/api/configs`、`/api/cfradar`、`/api/dnsresolver`、`/api/whois`、`/api/macchecker` 和 `/api/map`。
 
 ## 已知限制
 

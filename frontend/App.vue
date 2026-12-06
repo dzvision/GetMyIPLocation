@@ -1,7 +1,5 @@
 <template>
   <NavBar ref="navBarRef" />
-  <User ref="userRef" />
-  <Achievements ref="achievementsRef" />
   <Preferences ref="preferencesRef" />
   <Alert />
   <div id="mainpart" class="container mt-5 jn-container">
@@ -37,8 +35,6 @@ import SpeedTest from './components/SpeedTest.vue';
 import AdvancedTools from './components/Advanced.vue';
 import Additional from './components/Additional.vue';
 import Footer from './components/Footer.vue';
-import User from './components/User.vue';
-import Achievements from './components/Achievements.vue';
 
 // Widgets
 import Preferences from './components/widgets/Preferences.vue';
@@ -51,7 +47,7 @@ import Patch from './components/widgets/Patch.vue';
 
 // Vue
 import { ref, computed, onMounted, watch } from 'vue';
-import { useMainStore } from '@/store';
+import { useMainStore, IP_CARDS_TO_SHOW } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
 
@@ -69,7 +65,6 @@ const userPreferences = computed(() => store.userPreferences);
 const shouldRefreshEveryThing = computed(() => store.shouldRefreshEveryThing);
 const Status = computed(() => store.mountingStatus);
 const openedCard = computed(() => store.currentPath.id);
-const isSignedIn = computed(() => store.isSignedIn);
 
 // Template 里的 Ref
 const navBarRef = ref(null);
@@ -270,7 +265,7 @@ const scrollToElement = (el, offset = 0) => {
   window.scrollTo({ top: y, behavior: "smooth" });
 };
 
-const ShortcutKeys = (isOriginalSite) => {
+const ShortcutKeys = () => {
   const shortcutConfig = [
     {
       keys: "g",
@@ -320,7 +315,7 @@ const ShortcutKeys = (isOriginalSite) => {
       keys: "([1-6])",
       type: "regex",
       action: (num) => {
-        if (num > userPreferences.ipCardsToShow) {
+        if (num > IP_CARDS_TO_SHOW) {
           return
         }
         const card = IPCheckRef.value.ipDataCards[num - 1];
@@ -509,37 +504,17 @@ const ShortcutKeys = (isOriginalSite) => {
       action: () => {
         helpModalRef.value.openModal();
         trackEvent('ShortCut', 'ShortCut', 'Help');
-        if (isSignedIn.value && !store.userAchievements.CleverTrickery.achieved) {
-          store.setTriggerUpdateAchievements('CleverTrickery');
-        }
       },
       description: t('shortcutKeys.Help'),
     },
   ];
-
-  const invisibilitytest = [
-    {
-      keys: "i",
-      action: () => {
-        scrollToElement("AdvancedTools", 80);
-        advancedToolsRef.value.navigateAndToggleOffcanvas('/invisibilitytest');
-        trackEvent('Nav', 'NavClick', 'InvisibilityTest');
-      },
-      description: t('shortcutKeys.InvisibilityTest'),
-    },
-  ];
-
-  if (isOriginalSite) {
-    shortcutConfig.push(...invisibilitytest);
-  }
 
   return shortcutConfig;
 };
 
 // 快捷键装载
 const registerShortcutKeys = () => {
-  const isOriginalSite = configs.value.originalSite;
-  const shortcutConfig = ShortcutKeys(isOriginalSite);
+  const shortcutConfig = ShortcutKeys();
   shortcutConfig.forEach(config => mappingKeys(config));
 };
 

@@ -50,7 +50,7 @@ Cards 0, 1 and 4 (ip-api, ipwho.is, Vore.top) already carry their own geolocatio
 - Whois search, MAC address lookup and browser fingerprinting
 - Security checklist and a standalone IP query widget
 - Dark mode, minimalist mode, PWA support and keyboard shortcuts
-- English, Chinese, French and Turkish interface
+- English and Chinese interface
 
 ## Project structure
 
@@ -98,9 +98,7 @@ The Dockerfile builds the frontend and starts both servers in the container. Not
 | Feature | Node.js / Docker | Netlify |
 | --- | --- | --- |
 | IP cards, configuration, CF Radar | Yes | Yes |
-| User info and achievements | Yes | Yes |
 | DNS resolver, Whois, MAC lookup | Yes | Yes |
-| Invisibility test | Yes (needs `IPCHECKING_API_KEY`) | Yes (needs `IPCHECKING_API_KEY`) |
 | Map images | Yes (needs `GOOGLE_MAP_API_KEY`) | Yes (needs `GOOGLE_MAP_API_KEY`) |
 | MaxMind database lookups | Yes | No (returns 503) |
 | Rate limiting and slowdown (`SECURITY_*`) | Yes | No |
@@ -129,7 +127,7 @@ The legacy key-based provider modules (`ipinfo-io`, `ipapi-is`, `ip2location-io`
 
 ## API
 
-The Node.js backend and the Netlify Function expose the endpoints used by the frontend, for example `/api/ipapicom`, `/api/ipsb`, `/api/configs`, `/api/cfradar`, `/api/dnsresolver`, `/api/whois`, `/api/macchecker`, `/api/map`, `/api/getuserinfo` and `/api/updateuserachievement`. The function also accepts the historical endpoint names used by older frontend builds.
+The Node.js backend and the Netlify Function expose the endpoints used by the frontend, for example `/api/ipapicom`, `/api/ipsb`, `/api/configs`, `/api/cfradar`, `/api/dnsresolver`, `/api/whois`, `/api/macchecker` and `/api/map`.
 
 ## Notes and limitations
 

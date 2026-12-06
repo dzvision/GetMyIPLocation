@@ -1,16 +1,12 @@
 import configs from '../../api/configs.js';
-import ipchecking from '../../api/ipcheck-ing.js';
 import ipinfo from '../../api/ipinfo-io.js';
 import ipapiCom from '../../api/ipapi-com.js';
 import ipapiIs from '../../api/ipapi-is.js';
 import ip2location from '../../api/ip2location-io.js';
 import ipsb from '../../api/ip-sb.js';
 import cfRadar from '../../api/cf-radar.js';
-import getUserInfo from '../../api/get-user-info.js';
-import updateUserAchievement from '../../api/update-user-achievement.js';
 import dnsResolver from '../../api/dns-resolver.js';
 import getWhois from '../../api/get-whois.js';
-import invisibilityTest from '../../api/invisibility-test.js';
 import macChecker from '../../api/mac-checker.js';
 import googleMap from '../../api/google-map.js';
 
@@ -19,9 +15,6 @@ import googleMap from '../../api/google-map.js';
 // Keep both spellings working so the Netlify deployment behaves like Vercel.
 const handlers = {
     'configs': configs,
-
-    'ipchecking': ipchecking,
-    'ipcheck-ing': ipchecking,
 
     'ipinfo': ipinfo,
     'ipinfo-io': ipinfo,
@@ -41,20 +34,11 @@ const handlers = {
     'cfradar': cfRadar,
     'cf-radar': cfRadar,
 
-    'getuserinfo': getUserInfo,
-    'get-user-info': getUserInfo,
-
-    'updateuserachievement': updateUserAchievement,
-    'update-user-achievement': updateUserAchievement,
-
     'dnsresolver': dnsResolver,
     'dns-resolver': dnsResolver,
 
     'whois': getWhois,
     'get-whois': getWhois,
-
-    'invisibility': invisibilityTest,
-    'invisibility-test': invisibilityTest,
 
     'macchecker': macChecker,
     'mac-checker': macChecker,

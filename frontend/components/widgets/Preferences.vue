@@ -12,33 +12,6 @@
         <div class="offcanvas-body pt-0 m-2">
             <div class="preferences-tip">{{ t('nav.preferences.preferenceTips') }}</div>
 
-            <!-- 语言设置 -->
-
-            <div id="Pref_language">
-                <div class="form-label col-12 preferences-title"><i class="bi bi-translate"></i> {{
-                    t('nav.preferences.language') }}</div>
-                <div class="btn-group-vertical col-auto w-50 mb-2" role="group" aria-label="Color Scheme">
-                    <template v-for="lang in ['auto','zh', 'en', 'fr','tr']">
-                        <input type="radio" class="btn-check" :name="'language' + lang" :id="'language' + lang"
-                            autocomplete="off" :value="lang" v-model="userPreferences.lang"
-                            @change="prefLanguage(lang)">
-                        <label class="btn jn-number text-start" :class="{
-                            'btn-outline-dark': !isDarkMode,
-                            'btn-outline-light': isDarkMode,
-                            'active fw-bold': userPreferences.lang === lang
-                        }" :for="'language' + lang">
-                            <span v-if="lang === 'zh'"><i class="fi fi-cn"></i> 中文&nbsp;</span>
-                            <span v-else-if="lang === 'en'"><i class="fi fi-us"></i> English&nbsp;</span>
-                            <span v-else-if="lang === 'fr'"><i class="fi fi-fr"></i> Français&nbsp;</span>
-                            <span v-else-if="lang === 'tr'"><i class="fi fi-tr"></i> Türkçe&nbsp;</span>
-                            <span v-else>{{ t('nav.preferences.systemAuto') }}&nbsp;</span>
-                            <i class="bi bi-check2-circle" v-if="userPreferences.lang === lang"></i>
-                        </label>
-                    </template>
-                </div>
-                <div class="preferences-tip">{{ t('nav.preferences.languageTips') }}</div>
-            </div>
-
             <!-- 主题方案 -->
 
             <div id="Pref_colorScheme">
@@ -62,28 +35,6 @@
                         </label>
                     </template>
                 </div>
-            </div>
-
-            <!-- IP 源 -->
-
-            <div id="Pref_ipCards">
-                <div class="form-label col-12 preferences-title">
-                    <i class="bi bi-ui-checks-grid"></i> {{ t('nav.preferences.ipSourcesToCheck') }}
-                </div>
-                <div class="btn-group col-auto w-50 mb-2" role="group" aria-label="ipCards">
-                    <template v-for="num in [3, 6]">
-                        <input v-model="userPreferences.ipCardsToShow" type="radio" class="btn-check"
-                            :name="'ipCards_' + num" :id="'ipCards_' + num" autocomplete="off" :value=num
-                            @change="prefipCards(num)">
-                        <label class="btn jn-number" :class="{
-                            'btn-outline-dark': !isDarkMode,
-                            'btn-outline-light': isDarkMode,
-                            'active fw-bold': userPreferences.ipCardsToShow === num
-                        }" :for="'ipCards_' + num">{{ num
-                            }}</label>
-                    </template>
-                </div>
-                <div class="preferences-tip">{{ t('nav.preferences.ipSourcesToCheckTips') }}</div>
             </div>
 
             <!-- IP 地理位置数据库 -->
@@ -221,7 +172,6 @@ const isMobile = computed(() => store.isMobile);
 const configs = computed(() => store.configs);
 const userPreferences = computed(() => store.userPreferences);
 const ipDBs = computed(() => store.ipDBs);
-const isSignedIn = computed(() => store.isSignedIn);
 
 const prefersDarkMode = ref(window.matchMedia('(prefers-color-scheme: dark)').matches);
 const mediaQueryList = window.matchMedia('(prefers-color-scheme: dark)');
@@ -271,16 +221,8 @@ const prefTheme = (value) => {
     trackEvent('Nav', 'PreferenceClick', 'Theme');
 };
 
-const prefLanguage = (value) => {
-    store.updatePreference('lang', value);
-    trackEvent('Nav', 'PrefereceClick', 'LanguageChange');
-};
-
 const prefConnectivityRefresh = (value) => {
     store.updatePreference('connectivityAutoRefresh', value);
-    if (isSignedIn.value && !store.userAchievements.ResourceHog.achieved) {
-        store.setTriggerUpdateAchievements('ResourceHog');
-    }
     trackEvent('Nav', 'PrefereceClick', 'ConnectivityRefresh');
 };
 
@@ -297,19 +239,11 @@ const prefSimpleMode = (value) => {
 const prefAutoStart = (value) => {
     store.updatePreference('autoStart', value);
     trackEvent('Nav', 'PrefereceClick', 'AutoStart');
-    if (isSignedIn.value && !value && !store.userAchievements.EnergySaver.achieved) {
-        store.setTriggerUpdateAchievements('EnergySaver');
-    }
 };
 
 const prefconnectivityShowNoti = (value) => {
     store.updatePreference('popupConnectivityNotifications', value);
     trackEvent('Nav', 'PrefereceClick', 'ConnectivityNotifications');
-};
-
-const prefipCards = (value) => {
-    store.updatePreference('ipCardsToShow', value);
-    trackEvent('Nav', 'PrefereceClick', 'ipCards');
 };
 
 const prefipGeoSource = (value) => {

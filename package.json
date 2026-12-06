@@ -27,7 +27,6 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.2.1",
     "express-slow-down": "^3.0.1",
-    "firebase": "^12.7.0",
     "flag-icons": "^7.5.0",
     "http-proxy-middleware": "^3.0.5",
     "maxmind": "^5.0.1",

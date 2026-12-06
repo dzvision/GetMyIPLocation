@@ -1,139 +1,4 @@
 {
-  "user": {
-    "SignIn": "登录/注册",
-    "SignInWithGoogle": "使用 Google 登录",
-    "SignInWithGithub": "使用 GitHub 登录",
-    "SignOut": "登出",
-    "SignInToView": "登录后查看",
-    "SignInToUse": "请登录后使用",
-    "InvalidUserToken": "无效的用户 Token",
-    "MyAchievements": "我的成就",
-    "Fields": {
-      "User": "用户",
-      "CreatedAt": "创建于",
-      "LastLogin": "最后登录",
-      "Level": "用户等级",
-      "FunctionUses": "高级功能使用",
-      "Times": "次",
-      "Fetching": "获取中..."
-    },
-    "Level": {
-      "Standard": "标准用户",
-      "Premium": "高级用户",
-      "Owner": "管理员",
-      "Developer": "开发者",
-      "HonoraryMember": "荣誉用户"
-    },
-    "Benefits": {
-      "Title": "用户权益",
-      "Benefit": "权益",
-      "Note1": "作为一个开源产品，你使用 IPCheck.ing 的过程是免费的。",
-      "Note2": "但是，为了避免滥用，我们会限制一些功能。当你登录后，你将得到以下权益：",
-      "Benefit1": "当你使用 IPCheck.ing 作为 IP 数据解析源时，完整显示所有字段",
-      "Benefit2": "可以使用隐身测试",
-      "Benefit3": "可以看到自己获得的成就勋章",
-      "Benefit4": "减少部分功能的访问限制",
-      "FootNote": "更多权益陆续开发中..."
-    },
-    "Achievements": {
-      "Title": "成就",
-      "Note": "在使用 IPCheck.ing 的过程中，你可能会触发一些成就，在这里，你可以看到你所有的成就。",
-      "Get": "已获得",
-      "GetCount": "已获得的成就数量",
-      "NotGet": "未获得",
-      "NotGetCount": "未获得的成就数量",
-      "FooterNote": "有时候，可能会有一些限时成就。",
-      "Congrats": "🎉 恭喜",
-      "CongratsMessage": "你获得了一个新成就！",
-      "NewAchievementIs": "新成就是：",
-      "Type": {
-        "IAmHuman": {
-          "Title": "有头有脸",
-          "Meet": "登录后使用 IPCheck.ing"
-        },
-        "BarelyEnough": {
-          "Title": "凑凑合合",
-          "Meet": "下载速度超过 100Mb/s"
-        },
-        "RapidPace": {
-          "Title": "快马加鞭",
-          "Meet": "下载速度超过 500Mb/s"
-        },
-        "TorrentFlow": {
-          "Title": "一泻千里",
-          "Meet": "下载速度超过 1000Mb/s"
-        },
-        "SteadyGoing": {
-          "Title": "普普通通",
-          "Meet": "上传速度超过 50Mb/s"
-        },
-        "TooFastTooSimple": {
-          "Title": "港记难追",
-          "Meet": "上传速度超过 200Mb/s"
-        },
-        "SwiftAscent": {
-          "Title": "日行千里",
-          "Meet": "上传速度超过 1000Mb/s"
-        },
-        "SurfaceCheck": {
-          "Title": "蜻蜓点水",
-          "Meet": "完成一项安全检查清单"
-        },
-        "HalfwayThere": {
-          "Title": "半半拉拉",
-          "Meet": "完成 50% 安全检查清单"
-        },
-        "FullySecured": {
-          "Title": "滴水不漏",
-          "Meet": "完成全部安全检查清单"
-        },
-        "JustInCase": {
-          "Title": "以防万一",
-          "Meet": "完成一次隐身测试"
-        },
-        "HiddenWell": {
-          "Title": "不露声色",
-          "Meet": "隐身测试中代理和 VPN 概率都是 0"
-        },
-        "SlipUp": {
-          "Title": "露出马脚",
-          "Meet": "隐身测试中代理或 VPN 概率大于 50%"
-        },
-        "CleverTrickery": {
-          "Title": "奇技淫巧",
-          "Meet": "查看了所有快捷键"
-        },
-        "EnergySaver": {
-          "Title": "省油的灯",
-          "Meet": "设置程序不自动运行"
-        },
-        "ResourceHog": {
-          "Title": "费油的车",
-          "Meet": "设置多次刷新可用性"
-        },
-        "MakingBigNews": {
-          "Title": "搞大新闻",
-          "Meet": "高级功能调用超过 1000 次"
-        },
-        "GenerousDonor": {
-          "Title": "慷慨解囊",
-          "Meet": "给 IPCheck.ing 项目捐赠过"
-        },
-        "ItIsOpen": {
-          "Title": "是开放的",
-          "Meet": "在封锁测试中，查询到了一个被封锁的网站"
-        },
-        "CuriousCat": {
-          "Title": "好奇的猫",
-          "Meet": "在 Whois 查询中，查询了 IPCheck.ing 的信息"
-        },
-        "CrossingTheWall": {
-          "Title": "八仙过墙",
-          "Meet": "在规则测试中，8 个测试的 IP 全部不相同"
-        }
-      }
-    }
-  },
   "nav": {
     "id": "nav",
     "Title": "IPCheck.ing",
@@ -154,8 +19,6 @@
       "systemAuto": "跟随系统",
       "colorLight": "白天",
       "colorDark": "黑夜",
-      "ipSourcesToCheck": "IP 检测服务器数量",
-      "ipSourcesToCheckTips": "选择默认从多少个 IP 检测服务器获取 IP 信息。",
       "appSettings": "程序设置",
       "autoRun": "自动运行",
       "autoRunTips": "关闭后，打开应用将只会进行本机 IP 检测，不会自动运行其它的测试。",
@@ -168,9 +31,7 @@
       "popupConnectivityNotifications": "显示可用性检测气泡",
       "popupConnectivityNotificationsTips": "开启后，将会在首次检测时以气泡形式提示可用性结果。",
       "ipDB": "IP 解析数据源",
-      "ipDBTips": "你可以选择你默认使用的 IP 地理位置数据源，如果你选定的不可用，系统会依次使用后续的数据源。",
-      "language": "语言设置",
-      "languageTips": "刷新浏览器后生效。"
+      "ipDBTips": "你可以选择你默认使用的 IP 地理位置数据源，如果你选定的不可用，系统会依次使用后续的数据源。"
     }
   },
   "securitychecklist": {
@@ -256,100 +117,6 @@
     "calError": "浏览器信息计算失败，请刷新重试。",
     "calculating": "计算中..."
   },
-  "invisibilitytest": {
-    "Title": "隐身测试",
-    "Note": "当你挂上代理或 VPN 之后，你访问的网站真的不知道你挂着代理吗？你真的隐身了么？我们会通过多种手段，尝试计算出你伪装后的漏洞，找到你正在使用代理的证据。尽管可能部分测试结果不完全准确，但本测试依然有较高的参考意义。",
-    "Note2": "点击运行后，系统将会运行一个脚本，通常在 10s 内将会完成所有的测试，在这个过程中，你的 IP 信息、浏览器信息等将会被收集并在后台进行分析。",
-    "Run": "运行测试",
-    "fetchError": "无法获取测试结果",
-    "yourIP": "你的主测 IP 是",
-    "proxyScore": "代理概率",
-    "VPNScore": "VPN 概率",
-    "isProxy": "你可能使用了代理。",
-    "notProxy": "未发现你使用了代理。",
-    "isVPN": "你可能使用了 VPN。",
-    "notVPN": "未发现你使用了 VPN。",
-    "itemName": "测试项目",
-    "itemProxyResult": "测试结果",
-    "itemComment": "分析",
-    "agreement": "同意信息收集",
-    "blocklist": {
-      "proxy": {
-        "title": "代理名单",
-        "positive": "你的 IP 在代理名单中。",
-        "negative": "你的 IP 不在代理名单中。"
-      },
-      "vpn": {
-        "title": "VPN 名单",
-        "positive": "你的 IP 在 VPN 名单中。",
-        "negative": "你的 IP 不在 VPN 名单中。"
-      },
-      "vpnExitNode": {
-        "title": "VPN 出口节点",
-        "positive": "你的 IP 在 VPN 出口节点名单中。",
-        "negative": "你的 IP 不在 VPN 出口节点名单中。"
-      }
-    },
-    "headers": {
-      "title": "HTTP 头信息",
-      "positive": "你的 HTTP 头信息中包含了代理信息，你可能正在使用代理。",
-      "negative": "你的 HTTP 头信息中没有代理信息。"
-    },
-    "datacenter": {
-      "title": "数据中心 IP",
-      "positive": "你的 IP 是数据中心 IP，普通用户的 IP 通常不会是数据中心。",
-      "negative": "你的 IP 不是数据中心 IP。"
-    },
-    "tcp": {
-      "title": "TCP 指纹",
-      "positive": "你发起连接的系统与你的电脑系统不同，你可能正在使用代理。尽管系统判断不一定准确，但可以肯定两个系统并不相同。",
-      "computer": "你的电脑系统是：",
-      "server": "你发起连接的系统可能是：",
-      "negative": "你发起连接的系统与你的电脑系统相同。"
-    },
-    "timezone": {
-      "title": "时区差异",
-      "positive": "你的时区与你的 IP 地理位置不匹配，你可能正在使用代理。",
-      "computer": "你的时区是：",
-      "server": "你的 IP 地理位置时区是：",
-      "negative": "你的时区与你的 IP 地理位置匹配。"
-    },
-    "net": {
-      "title": "网络行为",
-      "positive": "从客户端网络行为上发现你可能使用了代理或 VPN",
-      "negative": "从客户端网络行为上未发现你使用代理或 VPN 的证据。"
-    },
-    "webrtc": {
-      "title": "WebRTC 检测",
-      "positive": "WebRTC 发现你存在多个不同地区的 IP，你可能使用了代理或 VPN。",
-      "ipsAre": "IP 分别是：",
-      "negative": "WebRTC 检测未发现存在多个不同地区的 IP。"
-    },
-    "flow": {
-      "title": "流量特征",
-      "positive": "TCP/IP 流量特征发现你可能使用了代理或 VPN。",
-      "negative": "TCP/IP 流量特征未发现你使用代理或 VPN 的证据。"
-    },
-    "latencyVSWS": {
-      "title": "TCP vs WebSocket 延迟",
-      "positive": "TCP 延迟与 WebSocket 延迟差值较大，看起来你使用了代理或 VPN。",
-      "fromTCP": "TCP 延迟值：",
-      "fromWS": "WebSocket 延迟值：",
-      "negative": "TCP 延迟与 WebSocket 延迟差值不大，没有明显的使用了代理或 VPN 的证据。"
-    },
-    "latencyVSPing": {
-      "title": "TCP vs Ping 延迟",
-      "negative": "TCP 延迟与 Ping 差值不大，没有明显的使用了 VPN 的证据。",
-      "fromTCP": "TCP 延迟值：",
-      "fromPing": "Ping 延迟值：",
-      "positive": "TCP 延迟与 Ping 差值较大，看起来你使用了 VPN。"
-    },
-    "highlatency": {
-      "title": "高延迟分析",
-      "positive": "高延迟分析发现你可能使用了代理或 VPN。",
-      "negative": "高延迟分析未发现你使用代理或 VPN 的证据。"
-    }
-  },
   "censorshipcheck": {
     "Title": "封锁测试",
     "Note": "检查目标网站在全球互联网审查较为严重的 4 个地区的可用性，包括：中国大陆、沙特阿拉伯、俄罗斯、土耳其。检查时会同时从互联网相对自由的地区进行相同的测试，以作为对照组进行校验。在一些地区，互联网审查有较为明确的法律条文，有些则相对含糊。",
@@ -380,7 +147,6 @@
     "RuleTestNote": "检查代理软件的规则设置",
     "CensorshipCheck": "检查一个网站在某些国家是否被封锁",
     "Whois": "对域名或 IP 进行 Whois 查询",
-    "InvisibilityTest": "猜猜看我是否知道你挂了代理",
     "MacChecker": "查询物理地址的归属信息",
     "BrowserInfo": "检阅浏览器信息和指纹",
     "SecurityChecklist": "全面的数字生活安全检查清单"
@@ -456,6 +222,7 @@
     "CopyIP": "复制 IP 地址",
     "InfoMask": "隐藏信息",
     "QueryIP": "查询 IP 信息",
+    "InstallApp": "安装应用",
     "GithubLink": "查看源代码",
     "RefreshRuleTests": "刷新规则测试",
     "qualityScoreExplain": "IP 质量分根据多个因素加权计算出来，包含了 IP 的类型、是否属于代理/VPN 和近期监测到来自该 IP 的攻击事件数量等。分数越高，意味着该 IP 的质量越好，在一些网站里，这个 IP 被风控阻断的概率就越低。"
@@ -658,7 +425,6 @@
     "Preferences": "打开偏好设置面板",
     "About": "打开关于页面",
     "Whois": "打开 Whois 查询面板",
-    "InvisibilityTest": "打开隐身测试面板",
     "MacChecker": "打开物理地址查询面板",
     "BrowserInfo": "打开浏览器信息面板",
     "fullScreenAdvancedTools": "全屏展开高级工具面板",

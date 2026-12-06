@@ -8,10 +8,10 @@
       <p>{{ t('ipInfos.Notes') }}</p>
     </div>
     <div class="row">
-      <div v-for="(card, index) in ipDataCards.slice(0, ipCardsToShow)" :key="card.id" :ref="card.id" :class="[colClass, {
+      <div v-for="(card, index) in ipDataCards.slice(0, IP_CARDS_TO_SHOW)" :key="card.id" :ref="card.id" :class="[colClass, {
         'jn-opacity': !card.ip || card.ip === t('ipInfos.IPv4Error') || card.ip === t('ipInfos.IPv6Error')
       }]">
-        <IPCard :card="card" :index="index" :isDarkMode="isDarkMode" :isMobile="isMobile" :ipGeoSource="ipGeoSource"
+        <IPCard :card="card" :index="index" :isDarkMode="isDarkMode" :isMobile="isMobile"
           :isMapShown="isMapShown" :isCardsCollapsed="isCardsCollapsed" :copiedStatus="copiedStatus" :configs="configs"
           :asnInfos="asnInfos" @refresh-card="refreshCard" />
       </div>
@@ -22,7 +22,7 @@
 
 <script setup>
 import { ref, computed, onMounted, reactive, watch } from 'vue';
-import { useMainStore } from '@/store';
+import { useMainStore, IP_CARDS_TO_SHOW } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
 import { isValidIP } from '@/utils/valid-ip.js';
@@ -48,7 +48,7 @@ const isCardsCollapsed = computed(() => userPreferences.value.simpleMode);
 
 // 创建样式
 const colClass = computed(() => {
-  const numCards = ipCardsToShow.value;
+  const numCards = IP_CARDS_TO_SHOW;
   if (numCards > 0) {
     // 保证每行不超过三个卡片
     const colSize = numCards > 3 ? 4 : Math.floor(12 / numCards);
@@ -114,7 +114,6 @@ const asnInfos = ref({
 });
 
 // 其它数据
-const ipCardsToShow = ref(userPreferences.value.ipCardsToShow);
 const copiedStatus = ref({});
 const IPArray = ref([]);
 const ipGeoSource = ref(userPreferences.value.ipGeoSource);
@@ -160,7 +159,7 @@ const fetchIP = async (cardID, getFromSource) => {
 // 上报数据获取状态，并发送到 store
 const trackFetchStatus = (status) => {
   let allHasFetched = true;
-  for (let i = 0; i < ipCardsToShow.value; i++) {
+  for (let i = 0; i < IP_CARDS_TO_SHOW; i++) {
     if (status[i] === undefined) {
       allHasFetched = false;
     } else {
@@ -183,8 +182,8 @@ const checkAllIPs = async () => {
     () => fetchIP(5, getIPFromCloudflare_V6),
   ];
 
-  // 限制执行的函数数量为 ipCardsToShow 的长度
-  const maxIndex = ipCardsToShow.value;
+  // 固定检测 6 个 IP 源
+  const maxIndex = IP_CARDS_TO_SHOW;
 
   let index = 0;
   const interval = setInterval(() => {
@@ -238,7 +237,7 @@ const fetchIPDetails = async (cardIndex, ip, sourceID = null) => {
       try {
         const url = store.getDbUrl(source.id, ip, setLang);
         const response = await authenticatedFetch(url);
-        const cardData = transformDataFromIPapi(response, source.id, t, lang.value);
+        const cardData = transformDataFromIPapi(response, lang.value);
 
         if (cardData) {
           ipGeoSource.value = source.id;

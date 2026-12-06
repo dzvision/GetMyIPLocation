@@ -9,7 +9,6 @@ const RuleTest = () => import('../components/advanced-tools/RuleTest.vue');
 const DNSResolver = () => import('../components/advanced-tools/DnsResolver.vue');
 const CensorshipCheck = () => import('../components/advanced-tools/CensorshipCheck.vue');
 const Whois = () => import('../components/advanced-tools/Whois.vue');
-const InvisibilityTest = () => import('../components/advanced-tools/InvisibilityTest.vue');
 const MacChecker = () => import('../components/advanced-tools/MacChecker.vue');
 const BrowserInfo = () => import('../components/advanced-tools/BrowserInfo.vue');
 const Checklist = () => import('../components/advanced-tools/SecurityChecklist.vue');
@@ -28,7 +27,6 @@ const routes = [
   { path: '/browserinfo', component: BrowserInfo },
   { path: '/securitychecklist', component: Checklist },
   { path: '/adblocktest', component: AdblockTest },
-  { path: '/invisibilitytest', component: InvisibilityTest },
 ];
 
 const router = createRouter({

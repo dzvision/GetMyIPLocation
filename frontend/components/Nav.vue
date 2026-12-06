@@ -46,85 +46,35 @@
         </div>
       </div>
 
+      <div class="language-switch d-flex align-items-center ms-auto" role="group"
+        :aria-label="currentLang === 'zh' ? '语言' : 'Language'">
+        <i class="bi bi-globe2 language-switch-globe d-none d-sm-inline"></i>
+        <div class="btn-group" role="group">
+          <template v-for="lang in ['zh', 'en']" :key="lang">
+            <input type="radio" class="btn-check" name="navbarLanguage" :id="'navbarLanguage' + lang"
+              :value="lang" :checked="currentLang === lang" @change="switchLanguage(lang, $event)">
+            <label class="btn btn-sm" :class="{
+              'btn-outline-dark': !isDarkMode,
+              'btn-outline-light': isDarkMode
+            }" :for="'navbarLanguage' + lang">
+              <template v-if="lang === 'zh'">
+                <span class="d-none d-sm-inline">中文</span>
+                <span class="d-sm-none">中</span>
+              </template>
+              <template v-else>
+                <span class="d-none d-sm-inline">English</span>
+                <span class="d-sm-none">EN</span>
+              </template>
+            </label>
+          </template>
+        </div>
+      </div>
+
       <div id="Preferences" class="preference-button" @click.prevent="OpenPreferences" role="button"
         aria-label="Preferences">
         <i class="bi bi-toggles"></i>
       </div>
 
-      <!-- Sign In -->
-      <div v-if="isFireBaseSet" id="signin" class="d-flex align-items-center ms-2">
-
-        <div class="dropdown">
-          <button class="btn dropdown-toggle d-flex align-items-center flex-row "
-            :class="{ 'btn-outline-light': isDarkMode, 'btn-dark': !isDarkMode }" type="button"
-            data-bs-toggle="dropdown" :data-bs-theme="isDarkMode ? 'dark' : ''" aria-expanded="false"
-            @click="getUserInfo">
-            <span v-if="!isSignedIn">
-              {{ t('user.SignIn') }}
-            </span>
-            <span v-if="isSignedIn" class="jn-avatar">
-              <img :src="userPhotoURL" alt="User Avatar" class="avatar" :title="userName">
-            </span>
-            <span v-if="isSignedIn && !isMobile">
-              &nbsp;{{userName}}
-            </span>
-          </button>
-          <ul class="dropdown-menu dropdown-menu-end" :data-bs-theme="isDarkMode ? 'dark' : ''">
-            <li v-if="isSignedIn" class="dropdown-header d-flex flex-column">
-              <span>{{ t('user.Fields.User') }} : {{ userName }}</span>
-              <span>{{ t('user.Fields.CreatedAt') }} : {{ userCreatedAt }}</span>
-              <span class="d-flex align-items-center">{{ t('user.Fields.Level') }} :&nbsp;
-                <span v-if="remoteUserInfoFetched" class="badge" :class="{
-                  'text-bg-secondary': remoteUserInfo.userLevel === 'Standard',
-                  'text-bg-primary': remoteUserInfo.userLevel === 'Premium',
-                  'text-bg-dark': remoteUserInfo.userLevel === 'Owner' && !isDarkMode,
-                  'text-bg-light': remoteUserInfo.userLevel === 'Owner' && isDarkMode,
-                  'text-bg-success': remoteUserInfo.userLevel === 'Developer',
-                  'text-bg-warning': remoteUserInfo.userLevel === 'HonoraryMember',
-                }">{{ t('user.Level.' + remoteUserInfo.userLevel)}}</span>
-                <span v-else>{{ t('user.Fields.Fetching') }}</span>
-              </span>
-              <span>{{ t('user.Fields.FunctionUses') }} :&nbsp;
-                <span v-if="remoteUserInfoFetched">{{ remoteUserInfo.functionUses.total }}
-                  {{ t('user.Fields.Times') }}
-                </span>
-                <span v-else>{{ t('user.Fields.Fetching') }}</span>
-              </span>
-            </li>
-            <template v-if="isSignedIn">
-              <li>
-                <button type="button" class="dropdown-item" @click="store.setTriggerAchievements(true)"><i
-                    class="bi bi-award-fill"></i> {{t('user.MyAchievements')}} </button>
-              </li>
-              <li>
-                <hr class="dropdown-divider" />
-              </li>
-            </template>
-            <template v-if="!isSignedIn">
-              <li><button type="button" class="dropdown-item" @click="store.signInWithGoogle"><i
-                    class="bi bi-google"></i> {{ t('user.SignInWithGoogle') }}</button></li>
-              <li><button type="button" class="dropdown-item" @click="store.signInWithGithub"><i
-                    class="bi bi-github"></i> {{ t('user.SignInWithGithub') }}</button></li>
-              <li>
-                <hr class="dropdown-divider" />
-              </li>
-            </template>
-            <li><button type="button" class="dropdown-item" @click="store.setTriggerUserBenefits(true)"><i
-                  class="bi bi-person-hearts"></i>
-                {{
-                t('user.Benefits.Title') }}</button></li>
-            <template v-if="isSignedIn">
-              <li>
-                <hr class="dropdown-divider" />
-              </li>
-              <li><button type="button" class="dropdown-item" @click="store.signOut"><i
-                    class="bi bi-box-arrow-right"></i> {{ t('user.SignOut')
-                  }}</button>
-              </li>
-            </template>
-          </ul>
-        </div>
-      </div>
     </nav>
   </header>
 
@@ -136,7 +86,6 @@ import { useMainStore } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
 import { Offcanvas } from 'bootstrap';
-import unixToDateTime from '@/utils/timestamp-to-date';
 
 const { t } = useI18n();
 
@@ -147,33 +96,24 @@ import brandIcon from './svgicons/Brand.vue';
 const store = useMainStore();
 const isDarkMode = computed(() => store.isDarkMode);
 const isMobile = computed(() => store.isMobile);
+const currentLang = computed(() => (store.lang === 'zh' ? 'zh' : 'en'));
+
+const switchLanguage = (lang, event) => {
+  if (event && !event.target.checked) {
+    return;
+  }
+  if (lang === currentLang.value) {
+    return;
+  }
+  store.updatePreference('lang', lang);
+  trackEvent('Nav', 'LanguageSwitch', lang);
+  window.location.reload();
+};
 
 const loaded = ref(false);
 
 // 导航
 const currentSection = computed(() => store.currentSection);
-
-// 判断是否启用 Firebase
-const isFireBaseSet = computed(() => store.isFireBaseSet);
-
-// 本地用户信息
-const isSignedIn = computed(() => store.isSignedIn);
-const userName = computed(() => store.user?.displayName);
-const userPhotoURL = computed(() => store.user?.photoURL);
-const userCreatedAt = computed(() => unixToDateTime(store.user?.metadata.createdAt));
-
-// 远程用户信息
-const remoteUserInfo = computed(() => store.remoteUserInfo);
-const remoteUserInfoFetched = computed(() => store.remoteUserInfoFetched);
-
-// 触发远程获取用户信息
-const getUserInfo = async () => {
-  if (remoteUserInfoFetched.value || !isSignedIn.value) {
-    return;
-  }
-  // 获取一次用户信息，以防没有
-  store.setTriggerRemoteUserInfo(true);
-}
 
 // 打开偏好设置
 const OpenPreferences = () => {
@@ -229,6 +169,11 @@ defineExpose({
 
 .preference-button {
   margin-left: 8pt;
+}
+
+.language-switch-globe {
+  margin-right: 5px;
+  color: var(--bs-secondary-color);
 }
 
 .container-xxl {

@@ -139,7 +139,7 @@ const connectivityTests = reactive([
     id: "chatgpt",
     name: "ChatGPT",
     icon: "chat-quote-fill",
-    url: "https://chatgpt.com/favicon.ico?",
+    url: "https://chatgpt.com/cdn/assets/startup-v2/optimized/assets/favicon-48x48.7d42b2e65f.png?",
     status: t('connectivity.StatusWait'),
     time: 0,
     mintime: 0,
