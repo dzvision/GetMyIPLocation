@@ -1,195 +1,153 @@
-# 🧰 IP 工具箱
+# MyIP - 免 API Key 的自建 IP 工具箱
 
-<div align="center">
+[English](README.md) | 简体中文
 
-![IPCheck.ing Banner](https://raw.githubusercontent.com/jason5ng32/MyIP/main/public/github/gh_banner.png)
+本仓库是 [MyIP](https://github.com/jason5ng32/MyIP) 的自建 fork，围绕一个目标重构：**IP 检测与 IP 地理定位不需要任何 API Key。**
 
-<a href="https://trendshift.io/repositories/5332" target="_blank"><img src="https://trendshift.io/api/badge/repositories/5332" alt="jason5ng32%2FMyIP | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+它保留了原有的一整套工具——IP 卡片、可用性检测、WebRTC 与 DNS 泄露检测、网速与延迟测试、DNS 与 Whois 工具、浏览器指纹等——同时把 IP 数据源换成免 Key 服务，把地理库精简为免 Key 来源，并增加了 Netlify 部署方式。
 
-[![Mentioned in Awesome Self Hosted](https://awesome.re/mentioned-badge.svg)](https://github.com/awesome-selfhosted/awesome-selfhosted)
+- 技术栈：Vue 3 + Vite、Node.js + Express、Netlify Functions
+- 核心功能**无需环境变量、无需 API Key**
+- 许可证：MIT
 
-![GitHub Repo stars](https://img.shields.io/github/stars/jason5ng32/MyIP)
-![GitHub forks](https://img.shields.io/github/forks/jason5ng32/myip)
-![Docker Pulls](https://img.shields.io/docker/pulls/jason5ng32/myip)
+## 与上游的差异
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fipcheck.ing&up_message=online&label=IPCheck.ing 'IPCheck.ing')](https://ipcheck.ing)
-![PWA](https://img.shields.io/badge/PWA-Supported-blue)
+- **免 Key IP 来源**：默认卡片使用 ip-api、ipwho.is、Cloudflare IPv4/IPv6、IPIP.net 和 Vore.top。当某个来源只能返回 IPv4 时，前端会先通过 HTTPS 回显接口取得访问者的 IPv4 地址。
+- **只保留免 Key 地理库**：地理库选项精简为 IP-API.com（默认）和 IP.sb（兜底），旧偏好中指向需要 Key 的来源会自动迁移到 IP-API.com。
+- **Netlify 部署**：`netlify.toml` 与 `netlify/functions/api.mjs` 把原有的 serverless 风格处理器适配到单个 Netlify Function，并提供旧接口名兼容、当前域名自动加入白名单、SPA 回退。
+- **IP 卡片更健壮**：没有 ASN 时也会显示国家与地区，单个来源失败不会影响其他卡片。
 
-![CodeQL](https://github.com/jason5ng32/MyIP/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)
-![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
+## IP 来源
 
-🇺🇸 [English](README.md) | 🇨🇳 [简体中文](README_ZH.md) | 🇫🇷 [Français](README_FR.md) | 🇹🇷 [Türkçe](README_TR.md)
+| 卡片 | 来源 | 工作方式 |
+| --- | --- | --- |
+| ip-api | ip-api.com | 免费版仅支持 HTTP，因此浏览器先用 HTTPS 回显取得 IPv4，再由后端通过 `/api/ipapicom` 查询 ip-api |
+| ipwho.is | ipwho.is | 直接 HTTPS + CORS；访问者走 IPv6 时先通过回显取得 IPv4 再查询 |
+| Cloudflare IPv4 | `1.0.0.1/cdn-cgi/trace` | 直接获取 |
+| IPIP.net | `myip.ipip.net/json` | 国内出口；失败时回退到 Upai |
+| Vore.top | `api.vore.top` | 免 Key 国内来源；先取得境内出口 IP 再查询 |
+| Cloudflare IPv6 | `[2606:4700:4700::1111]/cdn-cgi/trace` | 直接获取 |
 
-👉 在这里体验：[https://ipcheck.ing](https://ipcheck.ing)
+HTTPS IPv4 回显接口按以下顺序尝试：`ipv4.icanhazip.com`、`api.ip.sb/ip`、`ipinfo.io/ip`、`ifconfig.me/ip`。
 
-你可以直接用我已经搭建好的服务，也可以自行搭建。
+## 地理库
 
-[![Deploy with Docker](https://raw.githubusercontent.com/jason5ng32/MyIP/main/public/github/Docker.svg)](https://hub.docker.com/r/jason5ng32/myip)
+第 0、1、4 张卡片（ip-api、ipwho.is、Vore.top）自带地理数据，其余卡片使用偏好设置中选择的地理库：
 
-</div>
+| 地理库 | 接口 | 默认 |
+| --- | --- | --- |
+| IP-API.com | `/api/ipapicom` | 是 |
+| IP.sb | `/api/ipsb` | 兜底 |
 
-## 👀 主要功能
+## 功能
 
-* 🛜 **看自己的 IP**：从多个 IPv4 和 IPv6 来源检测显示本机的 IP
-* 🔍 **查任意 IP 信息**：可以通过小工具查询任意 IP 的信息
-* 🕵️ **看 IP 信息**：显示所有 IP 的相关信息，包括国家、地区、ASN、地理位置等
-* 🚦 **可用性检测**：检测一些网站的可用性：Google, Github, Youtube, 网易, 百度等
-* 🚥 **WebRTC 检测**：查看使用 WebRTC 连接时使用的 IP
-* 🛑 **DNS 泄露检测**：查看 DNS 出口信息，以便查看在 VPN/代理的情况下，是否存在 DNS 泄露隐私的风险
-* 🚀 **网速测试**：利用边缘网络进行网速测试
-* 🚏 **代理规则测试**：配合代理软件的规则设置，测试规则设置是否正常
-* ⏱️ **全球延迟测试**：从分布在全球的多个服务器进行延迟测试，了解你与全球网络的连接速度
-* 📡 **MTR 测试**：从分布在全球的多个服务器进行 MTR 测试，了解你与全球的连接路径
-* 🔦 **DNS 解析器**：从多个渠道对域名进行 DNS 解析，获取实时的解析结果，可用于污染判断
-* 🚧 **封锁测试**：检查特定的网站在部分国家是否被封锁
-* 📓 **Whois 查询**：对域名或 IP 进行 whois 信息查询
-* 📀 **MAC 地址查询**：查询物理地址的归属信息
-* 🖥️ **浏览器指纹**：多种方式查看浏览器指纹
-* 📋 **网络安全检查清单**：一共有 258 项的，全面的网络安全检查清单
+- 多张 IP 卡片，可单独刷新
+- 常用服务可用性检测
+- WebRTC 泄露与 DNS 泄露检测
+- 广告与跟踪屏蔽检测，完全在浏览器内运行
+- 网速测试、全球延迟测试、MTR 测试
+- 代理规则测试、DNS 解析器、封锁测试
+- Whois 查询、MAC 地址查询、浏览器指纹
+- 网络安全检查清单、独立的 IP 查询小工具
+- 暗黑模式、简约模式、PWA、键盘快捷键
+- 英文、中文、法文、土耳其文界面
 
-## 💪 同时还支持
+## 项目结构
 
-* 🌗 **暗黑模式**：根据系统设置自动切换暗黑/白天模式，也可以手动切换
-* 📱 **简约模式**：为移动版提供的专门模式，缩短页面长度，快速查看最重要的信息
-* 📲 **支持 PWA**：可以添加为手机应用以及电脑里的桌面应用，方便使用
-* ⌨️ **支持快捷键**：可以随时输入 `?` 查看快捷键菜单
-* 🌍 根据可用性检测结果，返回目前是否可以访问全世界网络的提示
-* 🇺🇸 🇨🇳 🇫🇷 支持中文、英文、法文
-
-## 📕 如何使用
-
-### 在 Node 环境部署
-
-确保你系统里已经有 Node.js 环境。
-
-克隆代码:
-
-```bash
-git clone https://github.com/jason5ng32/MyIP.git
+```text
+api/                          serverless 风格的 API 处理器 (req, res)
+backend-server.js             Node.js 与 Docker 部署使用的 Express 服务
+frontend/                     Vue 3 + Vite 应用
+frontend/utils/getips/        免 Key 的 IP 检测来源
+common/                       公共工具与 MaxMind 数据库（仅 Node.js）
+netlify/functions/api.mjs     Netlify Function 适配器
+netlify.toml                  构建、重定向与 SPA 回退配置
 ```
 
-安装与编译:
+## 部署
+
+### Netlify（推荐）
+
+1. 在 Netlify 中导入本仓库。
+2. 保持自动识别的配置：`netlify.toml` 已定义构建命令（`npm run build`）、发布目录（`dist`）、函数目录（`netlify/functions`）和 Node.js 24。
+3. 直接部署。免 Key 的 IP 功能不需要任何环境变量。
+
+Function 会自动把当前域名加入 `ALLOWED_DOMAINS`，因此随机分配的 `*.netlify.app` 域名无需额外配置即可使用。`/api/*` 会重定向到 Function，其余路径回退到 `index.html`。
+
+### Node.js
 
 ```bash
-npm install && npm run build
-```
-
-运行:
-
-```bash
+npm install
+npm run build
 npm start
 ```
 
-程序会运行在 18966 端口。
+前端监听 `18966` 端口，并把 `/api` 代理到 `11966` 端口的后端。需要修改端口或开启可选功能时，复制 `.env.example` 为 `.env`。
 
-### 使用 Docker
-
-点击顶部的部署到 Docker 按钮，即可完成部署，又或者，直接输入下面的命令：
+### Docker
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker build -t myip .
+docker run -d -p 18966:18966 --name myip myip
 ```
 
-## 📚 环境变量
+Dockerfile 会构建前端并在容器内同时启动前后端服务。注意仓库中的 `docker-compose.yml` 仍引用上游镜像；如果要用 Compose 运行本 fork，请把它改为 `build: .`。
 
-你可以不添加环境变量直接使用，但是如果你想使用一些高级功能，可以添加下面的环境变量：
+### 各部署方式的接口可用性
 
-| 变量名 | 是否必须 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `BACKEND_PORT` | 否 | `"11966"` | 程序后端部分的运行端口 |
-| `FRONTEND_PORT` | 否 | `"18966"` | 程序前端部分的运行端口 |
-| `SECURITY_RATE_LIMIT` | 否 | `"0"` | 控制每 60 分钟一个 IP 可以对后端服务器请求的次数（设置为 0 则为不限制） |
-| `SECURITY_DELAY_AFTER` | 否 | `"0"` | 控制每 20 分钟一个 IP 的前 X 次请求不受速度限制，超过 X 次后会逐次增加延迟 |
-| `SECURITY_BLACKLIST_LOG_FILE_PATH` | 否 | `"logs/blacklist-ip.log"` | 路径设置。记录由 SECURITY_RATE_LIMIT 开启后，触发限制的 IP 列表 |
-| `GOOGLE_MAP_API_KEY=` | 否 | `""` | Google 地图的 API Key，用于展示 IP 所在地的地图 |
-| `ALLOWED_DOMAINS` | 否 | `""` | 允许访问的域名，用逗号分隔，用于防止后端 API 被滥用 |
-| `IPCHECKING_API_KEY` | 否 | `""` | IPCheck.ing 的 API Key，用于获取精准的 IP 归属地信息 |
-| `IPINFO_API_TOKEN` | 否 | `""` | IPInfo.io 的 API Token，用于通过 IPInfo.io 获取 IP 归属地信息 |
-| `IPAPIIS_API_KEY` | 否 | `""` | IPAPI.is 的 API Key，用于通过 IPAPI.is 获取 IP 归属地信息 |
-| `IP2LOCATION_API_KEY` | 否 | `""` | IP2Location.io 的 API Key，用于通过 IP2Location.io 获取 IP 归属地信息 |
-| `CLOUDFLARE_API` | 否 | `""` | Cloudflare 的 API Key，用于通过 Cloudflare 获取 AS 系统的信息 |
-| `MAC_LOOKUP_API_KEY` | 否 | `""` | MAC 查询的 API Key，用于通过 MAC Lookup 获取 MAC 地址的归属信息 |
-| `IPCHECKING_API_ENDPOINT` | **是** | `""` | IPCheck.ing 的 API 端点 URL |
-| `VITE_GOOGLE_ANALYTICS_ID` | **是** | `""` | Google Analytics 的 ID，用于统计访问量 |
-| `VITE_CURL_IPV4_DOMAIN` | 否 | `""` | 为用户提供 CURL API 的 IPv4 域名 |
-| `VITE_CURL_IPV6_DOMAIN` | 否 | `""` | 为用户提供 CURL API 的 IPv6 域名 |
-| `VITE_CURL_IPV64_DOMAIN` | 否 | `""` | 为用户提供 CURL API 的双网络栈域名 |
+| 功能 | Node.js / Docker | Netlify |
+| --- | --- | --- |
+| IP 卡片、配置、CF Radar | 支持 | 支持 |
+| 用户信息与成就 | 支持 | 支持 |
+| DNS 解析器、Whois、MAC 查询 | 支持 | 支持 |
+| 不可见性测试 | 支持（需 `IPCHECKING_API_KEY`） | 支持（需 `IPCHECKING_API_KEY`） |
+| 地图图片 | 支持（需 `GOOGLE_MAP_API_KEY`） | 支持（需 `GOOGLE_MAP_API_KEY`） |
+| MaxMind 数据库查询 | 支持 | 不支持（返回 503） |
+| 限流与延迟（`SECURITY_*`） | 支持 | 不支持 |
 
-需要注意的是，如果 CURL 系列的环境变量任意一个缺失，都不会启用 CURL API。
+MaxMind 查询与限流中间件属于 Node.js 服务端，Netlify Function 未包含这两项。
 
-### 在 Node 环境里使用环境变量
+## 环境变量
 
-创建环境变量：
+免 Key 模式下所有变量都是可选的。
 
-```bash
-cp .env.example .env
-```
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `BACKEND_PORT` | `11966` | 后端端口（仅 Node.js/Docker） |
+| `FRONTEND_PORT` | `18966` | 前端端口（仅 Node.js/Docker） |
+| `ALLOWED_DOMAINS` | 空 | 额外允许访问 API 的域名，逗号分隔；Netlify 会自动加入当前域名 |
+| `GOOGLE_MAP_API_KEY` | 空 | 开启位置地图 |
+| `SECURITY_RATE_LIMIT` | `0` | 每个 IP 每 20 分钟的请求上限，`0` 表示关闭（仅 Node.js/Docker） |
+| `SECURITY_DELAY_AFTER` | `0` | 开始延迟前的请求数，`0` 表示关闭（仅 Node.js/Docker） |
+| `SECURITY_BLACKLIST_LOG_FILE_PATH` | `logs/blacklist-ip.log` | 被限流 IP 的日志路径（仅 Node.js/Docker） |
+| `VITE_CURL_IPV4_DOMAIN` | 空 | CURL API 示例使用的 IPv4 域名 |
+| `VITE_CURL_IPV6_DOMAIN` | 空 | CURL API 示例使用的 IPv6 域名 |
+| `VITE_CURL_IPV64_DOMAIN` | 空 | CURL API 示例使用的双栈域名 |
+| `VITE_GOOGLE_ANALYTICS_ID` | 空 | Google Analytics ID，构建时生效 |
 
-修改 `.env` 里的内容，比如：
+旧的需要 Key 的来源模块（`ipinfo-io`、`ipapi-is`、`ip2location-io`、`maxmind` 等）仍保留在 `api/` 中，但默认界面不再使用，它们的 API Key 也不再需要。
 
-```bash
-BACKEND_PORT=11966
-FRONTEND_PORT=18966
-GOOGLE_MAP_API_KEY="YOUR_KEY_HERE"
-ALLOWED_DOMAINS="example.com"
-IPCHECKING_API="YOUR_KEY_HERE"
-```
+## API
 
-然后重新启动后端服务。
+Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/api/ipapicom`、`/api/ipsb`、`/api/configs`、`/api/cfradar`、`/api/dnsresolver`、`/api/whois`、`/api/macchecker`、`/api/map`、`/api/getuserinfo` 和 `/api/updateuserachievement`。Function 同时兼容旧版前端使用过的历史接口名。
 
-### 在 Docker 里使用环境变量
+## 已知限制
 
-你可以在运行 Docker 的时候，添加环境变量，比如：
+- 免 Key 公共接口有各自的频率限制与精度差异，某个来源失败只影响它自己的卡片。
+- ip-api 免费版只支持 HTTP，请求由后端代理，因此 `/api/ipapicom` 必须可达。
+- IPIP.net 与 Vore.top 是国内来源：使用分流代理时，它们反映的是境内出口地址，而不是代理出口。
+- Netlify Function 在 8.5 秒后返回 504，冷启动时个别查询可能更慢。
+- Netlify Function 不包含 MaxMind 数据库（约 74 MB），也没有实现限流。
 
-```bash
-docker run -d -p 18966:18966 \
-  -e GOOGLE_MAP_API_KEY="YOUR_KEY_HERE" \
-  -e ALLOWED_DOMAINS="example.com" \
-  -e IPCHECKING_API="YOUR_TOKEN_HERE" \
-  --name myip \
-  jason5ng32/myip:latest
+## 版本沿革
 
-```
+- **2024-04-11**：首个提交，对应上游 main 分支 `fc53b936` 的快照——这是当天的主干最新提交，约 5 天后上游才发布第一个 release tag `v3.6`（当时 `package.json` 版本仍为 `3.0.0`）。
+- **2026-12-06**：基于上游代码重构：免 Key IP 与地理来源、Netlify 部署，以及 AI 辅助的后续开发。
 
-## 👩🏻‍💻 高级用法
+## 致谢与许可
 
-如果你在通过代理上网，可以考虑在你的代理配置里，增加下面的规则（请根据你使用的客户端进行修改），这样就可以实现同时查询真实 IP 和代理后的 IP：
+原始 MyIP 项目、代码与设计归 [jason5ng32](https://github.com/jason5ng32/MyIP) 所有，以 MIT 许可证发布，Copyright (c) 2024 Jason Ng。原始作品的全部 credit 属于上游作者。
 
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-```
+本 fork 的改动——免 Key 数据源、地理库精简、Netlify Function 适配及后续重构——主要由 AI 辅助完成，可参见提交历史。
 
-## 😶‍🌫️ 额外说明
-
-在 V2.0 发布的时候，我曾经说：这个程序的 70% 的代码不是我写的，是通过 ChatGPT 写的。大概来回 90 个回合，外加一些细微的手动修改，完成了全部代码。
-
-当然，程序的架构和 UI 还是需要自己进行设计。
-
-随着 V3.0 及后续的代码发布，ChatGPT 帮助我写代码的比例逐渐下降，估计现在在 40% - 50% 之间。相反，在这个过程中，我从完全不会 JavaScript 和 Vue ，与 AI 结对编程后，我现在已经能看懂大部分的 JS 代码了，并且也已经能手撸一些。
-
-感谢 AI ，给了我这样一个失业产品经理快速学习编程的机会。
-
-## 🌟 Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=jason5ng32/MyIP&type=Date)](https://star-history.com/#jason5ng32/MyIP&Date)
-
-## 💖 赞助者
-
-作为一个开源项目，我非常感谢以下赞助者对我的支持：
-
-<a href="https://www.digitalocean.com/?refcode=fd2634a3981b&utm_campaign=Referral_Invite&utm_medium=Referral_Program&utm_source=badge"><img src="https://opensource.nyc3.cdn.digitaloceanspaces.com/attribution/assets/SVG/DO_Logo_horizontal_blue.svg" height="40px" title="DigitalOcean" /></a>
-
-<a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://cf-assets.www.cloudflare.com/zkvhlag99gkb/69RwBidpiEHCDZ9rFVVk7T/092507edbed698420b89658e5a6d5105/CF_logo_stacked_blktype.png" alt="Cloudflare Project Alexandria" title="Cloudflare Project Alexandria" height="60px" /></a>
+本 fork 以 MIT 许可证发布，详见 [LICENSE](LICENSE)。

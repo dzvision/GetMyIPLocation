@@ -12,12 +12,11 @@
         <a class="navbar-brand d-flex align-items-center align-content-center" :class="{ 'text-white': isDarkMode }"
           href="#" @click="handleLogoClick">
           <brandIcon />
-          <span class=" fw-bold  "> IP</span>
-          <span class="fw-lighter">Check.</span>
+          <span class="fw-bold">My</span>
           <span class="fw-lighter" :class="{
               'background-animation-dark': !loaded && isDarkMode,
               'background-animation-light': !loaded && !isDarkMode
-            }">ing
+            }">IP
           </span>
         </a>
       </div>
@@ -40,9 +39,9 @@
               {{ t(`nav.${item}`) }}
             </a>
           </div>
-          <a :class="[isMobile ? 'mt-2':'ms-2']" :href="t('page.footerLink')" target="_blank"
+          <a :class="[isMobile ? 'mt-2':'ms-2']" href="https://github.com/dzvision/myip" target="_blank"
             class="d-flex align-items-center">
-            <img src="https://img.shields.io/github/stars/jason5ng32/MyIP" />
+            <img src="https://img.shields.io/github/stars/dzvision/myip" />
           </a>
         </div>
       </div>

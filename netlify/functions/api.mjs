@@ -8,6 +8,11 @@ import ipsb from '../../api/ip-sb.js';
 import cfRadar from '../../api/cf-radar.js';
 import getUserInfo from '../../api/get-user-info.js';
 import updateUserAchievement from '../../api/update-user-achievement.js';
+import dnsResolver from '../../api/dns-resolver.js';
+import getWhois from '../../api/get-whois.js';
+import invisibilityTest from '../../api/invisibility-test.js';
+import macChecker from '../../api/mac-checker.js';
+import googleMap from '../../api/google-map.js';
 
 // The frontend still uses the historical endpoint names (e.g. /api/ipinfo),
 // while the api/ directory uses versioned file names (ipinfo-io.js).
@@ -41,6 +46,21 @@ const handlers = {
 
     'updateuserachievement': updateUserAchievement,
     'update-user-achievement': updateUserAchievement,
+
+    'dnsresolver': dnsResolver,
+    'dns-resolver': dnsResolver,
+
+    'whois': getWhois,
+    'get-whois': getWhois,
+
+    'invisibility': invisibilityTest,
+    'invisibility-test': invisibilityTest,
+
+    'macchecker': macChecker,
+    'mac-checker': macChecker,
+
+    'map': googleMap,
+    'google-map': googleMap,
 
     // The MaxMind database is not shipped inside the function bundle.
     'maxmind': (req, res) => res.status(503).json({ error: 'MaxMind database is not available on Netlify' }),
@@ -123,21 +143,43 @@ export default async (request, context) => {
 
     const res = {
         statusCode: 200,
+        headers: {},
         status(code) {
             this.statusCode = code;
             return this;
         },
+        setHeader(name, value) {
+            this.headers[name] = value;
+            return this;
+        },
+        set(headers) {
+            Object.assign(this.headers, headers);
+            return this;
+        },
         json(payload) {
-            return setResponse(jsonResponse(this.statusCode, payload));
+            return setResponse(new Response(JSON.stringify(payload), {
+                status: this.statusCode,
+                headers: {
+                    'content-type': 'application/json; charset=utf-8',
+                    'cache-control': 'no-store',
+                    ...this.headers,
+                },
+            }));
         },
         send(payload) {
+            if (payload instanceof Uint8Array) {
+                return setResponse(new Response(payload, {
+                    status: this.statusCode,
+                    headers: { 'cache-control': 'no-store', ...this.headers },
+                }));
+            }
             if (typeof payload === 'object' && payload !== null) {
                 return this.json(payload);
             }
             const body = payload ?? '';
             return setResponse(new Response(body === '' ? null : body, {
                 status: this.statusCode,
-                headers: { 'content-type': 'text/plain; charset=utf-8' },
+                headers: { 'content-type': 'text/plain; charset=utf-8', ...this.headers },
             }));
         },
         end(payload) {

@@ -369,6 +369,7 @@
     }
   },
   "advancedtools": {
+    "AdblockTest": "Check what your ad blocker, DNS filter or VPN actually blocks",
     "Title": "Gelişmiş Araçlar",
     "Note": "Nispeten seyrek kullanılan ancak ağ testi yaparken çok faydalı olan araçlar.",
     "PingTestNote": "Global Ping değeri testi",
@@ -662,7 +663,7 @@
     "SecurityChecklist": "Güvenlik Kontrol Listesi panelini aç"
   },
   "page": {
-    "title": "IPCheck.ing - IP Adresimi ve Coğrafi Konumumu Kontrol Et - WebRTC Bağlantı IP'sini Kontrol Et - DNS Sızıntı Testi - Hız Testi - Jason Ng Açık Kaynak",
+    "title": "MyIP - IP Adresimi ve Coğrafi Konumumu Kontrol Et - WebRTC Bağlantı IP'sini Kontrol Et - DNS Sızıntı Testi - Hız Testi - Açık Kaynak",
     "description": "Daha iyi ve açık kaynaklı bir IP Araç Kutusu. IP'lerinizin ne olduğunu, IP bilgilerini, DNS sızıntılarını kontrol etmek, WebRTC bağlantılarını incelemek, web sitesi kullanılabilirliğini test etmek, DNS kaydını aramak, Whois'i aramak ve dünyanın dört bir yanından gecikmeyi test etmek kolaydır.",
     "keywords": "IPim, IP Aracı, IP Adresim, IP kontrol, IP arama, DNS sızıntı testi, WebRTC testi, Hız testi, DNS arama, Whois arama, Ping testi, gizlilik testi",
     "footerLink": "https://github.com/jason5ng32/MyIP",

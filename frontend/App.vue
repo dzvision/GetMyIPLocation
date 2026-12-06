@@ -20,7 +20,7 @@
   <QueryIP ref="queryIPRef" />
   <HelpModal ref="helpModalRef" />
   <Additional ref="additionalRef" />
-  <Footer ref="footerRef" />
+  <Footer />
   <PWA />
   <Patch />
 </template>
@@ -77,7 +77,6 @@ const preferencesRef = ref(null);
 const queryIPRef = ref(null);
 const helpModalRef = ref(null);
 const additionalRef = ref(null);
-const footerRef = ref(null);
 const speedTestRef = ref(null);
 const advancedToolsRef = ref(null);
 const IPCheckRef = ref(null);
@@ -495,14 +494,6 @@ const ShortcutKeys = (isOriginalSite) => {
         trackEvent('ShortCut', 'ShortCut', 'Preferences');
       },
       description: t('shortcutKeys.Preferences'),
-    },
-    {
-      keys: "a",
-      action: () => {
-        footerRef.value.openAbout();
-        trackEvent('ShortCut', 'ShortCut', 'About');
-      },
-      description: t('shortcutKeys.About'),
     },
     {
       keys: "x",

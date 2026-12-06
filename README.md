@@ -1,195 +1,153 @@
-# 🧰 MyIP - A Better IP Toolbox
+# MyIP - a keyless, self-hosted IP toolbox
 
-<div align="center">
+English | [简体中文](README_ZH.md)
 
-![IPCheck.ing Banner](https://raw.githubusercontent.com/jason5ng32/MyIP/main/public/github/gh_banner.png)
+This repository is a self-hosted fork of [MyIP](https://github.com/jason5ng32/MyIP), rebuilt around one idea: **IP detection and IP geolocation should work without any API key.**
 
-<a href="https://trendshift.io/repositories/5332" target="_blank"><img src="https://trendshift.io/api/badge/repositories/5332" alt="jason5ng32%2FMyIP | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+The fork keeps the original toolbox - IP cards, availability checks, WebRTC and DNS leak tests, speed and latency tests, DNS and Whois tools, browser fingerprinting and more - replaces the IP data sources with key-free services, trims the geolocation providers to key-free ones, and adds a Netlify deployment.
 
-[![Mentioned in Awesome Self Hosted](https://awesome.re/mentioned-badge.svg)](https://github.com/awesome-selfhosted/awesome-selfhosted)
+- Stack: Vue 3 + Vite, Node.js + Express, Netlify Functions
+- Core features need **no environment variables and no API keys**
+- License: MIT
 
-![GitHub Repo stars](https://img.shields.io/github/stars/jason5ng32/MyIP)
-![GitHub forks](https://img.shields.io/github/forks/jason5ng32/myip)
-![Docker Pulls](https://img.shields.io/docker/pulls/jason5ng32/myip)
+## What this fork changes
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fipcheck.ing&up_message=online&label=IPCheck.ing 'IPCheck.ing')](https://ipcheck.ing)
-![PWA](https://img.shields.io/badge/PWA-Supported-blue)
+- **Key-free IP sources.** The default cards use ip-api, ipwho.is, Cloudflare IPv4/IPv6, IPIP.net and Vore.top. When a provider can only report IPv4, the browser first resolves the visitor's IPv4 address through an HTTPS echo endpoint.
+- **Key-free geolocation only.** The geolocation preference is reduced to IP-API.com (default) and IP.sb (fallback). Preferences that still point to key-based providers are migrated to IP-API.com automatically.
+- **Netlify deployment.** `netlify.toml` and `netlify/functions/api.mjs` adapt the existing serverless-style handlers to a single Netlify Function, with backward-compatible endpoint aliases, host allow-list injection and SPA fallback.
+- **More resilient IP cards.** Cards now show country and region even when no ASN is available, and a failing source no longer affects the other cards.
 
-![CodeQL](https://github.com/jason5ng32/MyIP/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)
-![Docker Build and Push](https://github.com/jason5ng32/MyIP/actions/workflows/docker-image.yml/badge.svg?branch=main)
+## IP sources
 
-🇺🇸 [English](README.md) | 🇨🇳 [简体中文](README_ZH.md) | 🇫🇷 [Français](README_FR.md) | 🇹🇷 [Türkçe](README_TR.md)
+| Card | Source | How it works |
+| --- | --- | --- |
+| ip-api | ip-api.com | The free tier is HTTP-only, so the browser obtains the IPv4 address from an HTTPS echo endpoint and the backend queries ip-api through `/api/ipapicom` |
+| ipwho.is | ipwho.is | Direct HTTPS + CORS; falls back to the HTTPS echo and an IPv4 query when the visitor is on IPv6 |
+| Cloudflare IPv4 | `1.0.0.1/cdn-cgi/trace` | Direct |
+| IPIP.net | `myip.ipip.net/json` | Domestic (CN) egress; falls back to Upai |
+| Vore.top | `api.vore.top` | Key-free domestic source; queries the domestic egress IP first |
+| Cloudflare IPv6 | `[2606:4700:4700::1111]/cdn-cgi/trace` | Direct |
 
-👉 Demo: [https://ipcheck.ing](https://ipcheck.ing)
+The HTTPS IPv4 echo endpoints are tried in this order: `ipv4.icanhazip.com`, `api.ip.sb/ip`, `ipinfo.io/ip`, `ifconfig.me/ip`.
 
-Feel free to bookmark the demo or deploy your own.
+## Geolocation providers
 
-[![Deploy with Docker](https://raw.githubusercontent.com/jason5ng32/MyIP/main/public/github/Docker.svg)](https://hub.docker.com/r/jason5ng32/myip)
+Cards 0, 1 and 4 (ip-api, ipwho.is, Vore.top) already carry their own geolocation data. The other cards use the provider selected in Preferences:
 
-</div>
+| Provider | Endpoint | Default |
+| --- | --- | --- |
+| IP-API.com | `/api/ipapicom` | Yes |
+| IP.sb | `/api/ipsb` | Fallback |
 
-## 👀 Main Features
+## Features
 
-* 🛜 **View Your IPs**: Detects and displays your local IPs, sourcing from multiple IPv4 and IPv6 providers.
-* 🔍 **Search IP Information**: Provides a tool for querying information about any IP address. 
-* 🕵️ **IP Information**: Presents detailed information for all IP addresses, including country, region, ASN, geographic location, and more.
-* 🚦 **Availability Check**: Tests the accessibility of various websites, such as Google, GitHub, YouTube, ChatGPT, and others.
-* 🚥 **WebRTC Detection**: Identifies the IP address used during WebRTC connections.
-* 🛑 **DNS Leak Test**: Shows DNS endpoint data to evaluate the risk of DNS leaks when using VPNs or proxies.
-* 🚀 **Speed Test**：Test your network speed with edge networks.
-* 🚏 **Proxy Rule Testing**: Test the rule settings of proxy software to ensure their correctness.
-* ⏱️ **Global Latency Test**: Performe lantency tests on servers located in different regions around the world.
-* 📡 **MTR Test**: Perform MTR tests on servers located in different regions around the world.
-* 🔦 **DNS Resolver**: Performs DNS resolution of a domain name from multiple sources and obtains real-time resolution results that can be used for contamination determination.
-* 🚧 **Censorship Check**: Check if a website is blocked in some countries.
-* 📓 **Whois Search**: Perform whois information search for domain names or IP addresses
-* 📀 **MAC Lookup**: Query information of a physical address
-* 🖥️ **Browser Fingerprints**：Multiple ways to caculate your browser fingerprint
-* 📋 **Cybersecurity Checklist**：A comprehensive cybersecurity checklist with a total of 258 items
+- Multiple IP cards with individual refresh
+- Availability check of popular services
+- WebRTC leak and DNS leak detection
+- Ad and tracker blocking test that runs entirely in the browser
+- Speed test, global latency test and MTR test
+- Proxy rule test, DNS resolver and censorship check
+- Whois search, MAC address lookup and browser fingerprinting
+- Security checklist and a standalone IP query widget
+- Dark mode, minimalist mode, PWA support and keyboard shortcuts
+- English, Chinese, French and Turkish interface
 
-## 💪 Also
+## Project structure
 
-* 🌗 **Dark Mode**: Automatically toggles between dark and daylight modes based on system settings, with an option for manual switching.
-* 📱 **Minimalist Mode**: A mobile-optimized mode that shortens page length for quick access to essential information..
-* 📲 **PWA Supported**：Can be added as a desktop app on your phone as well as a Chrome app on your computer.
-* ⌨️ **Keyboard Shortcuts**: Supports keyboard shortcuts for all functions, press `?` to view the shortcut list.
-* 🌍 Based on availability test results, it indicates whether global internet access is currently feasible.
-* 🇺🇸 🇨🇳 🇫🇷 English, Chinese, and French support.
-
-## 📕 How to Use
-
-### Deploying in a Node Environment
-
-Make sure you have Node.js installed.
-
-Clone the code:
-
-```bash
-git clone https://github.com/jason5ng32/MyIP.git
+```text
+api/                          Serverless-style API handlers (req, res)
+backend-server.js             Express server for Node.js and Docker deployments
+frontend/                     Vue 3 + Vite application
+frontend/utils/getips/        Key-free IP detection sources
+common/                       Shared helpers and MaxMind databases (Node.js only)
+netlify/functions/api.mjs     Netlify Function adapter
+netlify.toml                  Build settings, redirects and SPA fallback
 ```
 
-Install and build:
+## Deployment
+
+### Netlify (recommended)
+
+1. Import this repository into Netlify.
+2. Keep the detected settings: `netlify.toml` already defines the build command (`npm run build`), publish directory (`dist`), functions directory (`netlify/functions`) and Node.js 24.
+3. Deploy. No environment variable is required for the key-free IP features.
+
+The function automatically adds the current host to `ALLOWED_DOMAINS`, so random `*.netlify.app` domains work without configuration. `/api/*` is redirected to the function and all other paths fall back to `index.html`.
+
+### Node.js
 
 ```bash
-npm install && npm run build
-```
-
-Run:
-
-```bash
+npm install
+npm run build
 npm start
 ```
 
-The program will run on port 18966.
+The frontend listens on port `18966` and proxies `/api` to the backend on port `11966`. Copy `.env.example` to `.env` if you want to override ports or enable optional features.
 
-### Using Docker
-
-Click the 'Deploy to Docker' button at the top to complete the deployment. Or, use the following shell:
+### Docker
 
 ```bash
-docker run -d -p 18966:18966 --name myip --restart always jason5ng32/myip:latest
+docker build -t myip .
+docker run -d -p 18966:18966 --name myip myip
 ```
 
-## 📚 Environment Variable
+The Dockerfile builds the frontend and starts both servers in the container. Note that the bundled `docker-compose.yml` still references the upstream image; change it to `build: .` if you want Compose to run this fork instead.
 
-You can use the program without adding any environment variables, but if you want to use some advanced features, you can add the following environment variables:
+### Endpoint availability
 
-| Variable Name | Required | Default Value | Description |
-| --- | --- | --- | --- |
-| `BACKEND_PORT` | No | `"11966"` | The running port of the backend part of the program |
-| `FRONTEND_PORT` | No | `"18966"` | The running port of the frontend part of the program |
-| `SECURITY_RATE_LIMIT` | No | `"0"` | Controls the number of requests an IP can make to the backend server every 60 minutes (set to 0 for no limit) |
-| `SECURITY_DELAY_AFTER` | No | `"0"` | Controls the first X requests from an IP every 20 minutes that are not subject to speed limits, and after X requests, the delay will increase |
-| `SECURITY_BLACKLIST_LOG_FILE_PATH` | No | `"logs/blacklist-ip.log"` | Path setting. Records the list of IPs that triggered the limit after SECURITY_RATE_LIMIT is enabled |
-| `GOOGLE_MAP_API_KEY=` | No | `""` | API Key for Google Maps, used to display the location of the IP on a map |
-| `ALLOWED_DOMAINS` | No | `""` | Allowed domains for access, separated by commas, used to prevent misuse of the backend API |
-| `IPCHECKING_API_KEY` | No | `""` | API Key for IPCheck.ing, used to obtain accurate IP geolocation information |
-| `IPINFO_API_TOKEN` | No | `""` | API Token for IPInfo.io, used to obtain IP geolocation information through IPInfo.io |
-| `IPAPIIS_API_KEY` | No | `""` | API Key for IPAPI.is, used to obtain IP geolocation information through IPAPI.is |
-| `IP2LOCATION_API_KEY` | No | `""` | API Key for IP2Location.io, used to obtain IP geolocation information through IP2Location.io |
-| `CLOUDFLARE_API` | No | `""` | API Key for Cloudflare, used to obtain AS system information through Cloudflare |
-| `MAC_LOOKUP_API_KEY` | No | `""` | API Key for MAC Lookup, used to obtain MAC address information |
-| `IPCHECKING_API_ENDPOINT` | **Yes** | `""` | IPCheck.ing API endpoint |
-| `VITE_GOOGLE_ANALYTICS_ID` | **Yes** | `""` | Google Analytics ID, used to track user behavior |
-| `VITE_CURL_IPV4_DOMAIN` | No | `""` | Provides the IPv4 domain for the CURL API to users |
-| `VITE_CURL_IPV6_DOMAIN` | No | `""` | Provides the IPv6 domain for the CURL API to users |
-| `VITE_CURL_IPV64_DOMAIN` | No | `""` | Provides the dual-stack domain for the CURL API to users |
+| Feature | Node.js / Docker | Netlify |
+| --- | --- | --- |
+| IP cards, configuration, CF Radar | Yes | Yes |
+| User info and achievements | Yes | Yes |
+| DNS resolver, Whois, MAC lookup | Yes | Yes |
+| Invisibility test | Yes (needs `IPCHECKING_API_KEY`) | Yes (needs `IPCHECKING_API_KEY`) |
+| Map images | Yes (needs `GOOGLE_MAP_API_KEY`) | Yes (needs `GOOGLE_MAP_API_KEY`) |
+| MaxMind database lookups | Yes | No (returns 503) |
+| Rate limiting and slowdown (`SECURITY_*`) | Yes | No |
 
-Note that if any of the CURL series environment variables are missing, the CURL API will not be enabled.
+The MaxMind lookup and the rate limiting middleware are part of the Node.js server; the Netlify Function leaves them out.
 
-### Using Environment Variables in a Node Environment
+## Environment variables
 
-Create environment variables:
+All variables are optional for the key-free setup.
 
-```bash
-cp .env.example .env
-```
+| Variable | Default | Description |
+| --- | --- | --- |
+| `BACKEND_PORT` | `11966` | Backend port (Node.js/Docker only) |
+| `FRONTEND_PORT` | `18966` | Frontend port (Node.js/Docker only) |
+| `ALLOWED_DOMAINS` | empty | Extra allowed API domains, comma separated; Netlify adds the current host automatically |
+| `GOOGLE_MAP_API_KEY` | empty | Enables the location map |
+| `SECURITY_RATE_LIMIT` | `0` | Request limit per IP per 20 minutes, `0` disables it (Node.js/Docker only) |
+| `SECURITY_DELAY_AFTER` | `0` | Number of requests before slowdown starts, `0` disables it (Node.js/Docker only) |
+| `SECURITY_BLACKLIST_LOG_FILE_PATH` | `logs/blacklist-ip.log` | Log file for limited IPs (Node.js/Docker only) |
+| `VITE_CURL_IPV4_DOMAIN` | empty | IPv4 domain used by the CURL API example |
+| `VITE_CURL_IPV6_DOMAIN` | empty | IPv6 domain used by the CURL API example |
+| `VITE_CURL_IPV64_DOMAIN` | empty | Dual-stack domain used by the CURL API example |
+| `VITE_GOOGLE_ANALYTICS_ID` | empty | Google Analytics ID, applied at build time |
 
-Modify `.env`, and for example, add the following:
+The legacy key-based provider modules (`ipinfo-io`, `ipapi-is`, `ip2location-io`, `maxmind`, etc.) are still present in `api/`, but the default interface no longer uses them. Their API keys are not needed.
 
-```bash
-BACKEND_PORT=11966
-FRONTEND_PORT=18966
-GOOGLE_MAP_API_KEY="YOUR_KEY_HERE"
-ALLOWED_DOMAINS="example.com"
-IPCHECKING_API="YOUR_KEY_HERE"
-```
+## API
 
-Then restart the backend service.
+The Node.js backend and the Netlify Function expose the endpoints used by the frontend, for example `/api/ipapicom`, `/api/ipsb`, `/api/configs`, `/api/cfradar`, `/api/dnsresolver`, `/api/whois`, `/api/macchecker`, `/api/map`, `/api/getuserinfo` and `/api/updateuserachievement`. The function also accepts the historical endpoint names used by older frontend builds.
 
-### Using Environment Variables in Docker
+## Notes and limitations
 
-You can add environment variables when running Docker, for example:
+- The key-free public services have their own rate limits and accuracy levels. A failing source only affects its own card.
+- ip-api's free tier is HTTP-only. Requests are proxied by the backend, which is why `/api/ipapicom` must be reachable.
+- IPIP.net and Vore.top are domestic sources: when split routing is used, they reflect the Chinese egress address rather than the proxy exit.
+- The Netlify Function returns a 504 response after 8.5 seconds; some lookups can be slower on a cold start.
+- The Netlify function does not ship the MaxMind databases (about 74 MB) and does not implement rate limiting.
 
-```bash
-docker run -d -p 18966:18966 \
-  -e GOOGLE_MAP_API_KEY="YOUR_KEY_HERE" \
-  -e ALLOWED_DOMAINS="example.com" \
-  -e IPCHECKING_API="YOUR_TOKEN_HERE" \
-  --name myip \
-  jason5ng32/myip:latest
+## Version history
 
-```
+- **2024-04-11** - first commit: a snapshot of the upstream main branch at commit `fc53b936`, the main tip on that day and about five days before the first release tag `v3.6` (the `package.json` version was still `3.0.0`).
+- **2026-12-06** - rebuilt on the upstream codebase: key-free IP and geolocation sources, Netlify deployment and an AI-assisted refactor.
 
-## 👩🏻‍💻 Advanced Usage
+## Credits and license
 
-If you're using a proxy for internet access, consider adding this rule to your proxy configuration (modify it according to your client). This setup lets you check both your real IP and the IP when using the proxy:
+The original MyIP project, its code and design belong to [jason5ng32](https://github.com/jason5ng32/MyIP) and are released under the MIT License, Copyright (c) 2024 Jason Ng. All credit for the original work goes to the upstream author.
 
-```ini
-# IP Testing
-IP-CIDR,1.0.0.2/32,Proxy,no-resolve
-IP-CIDR6,2606:4700:4700::1111/128,Proxy,no-resolve
-DOMAIN,4.ipcheck.ing,DIRECT
-DOMAIN,6.ipcheck.ing,DIRECT
-# Rule Testing
-DOMAIN,ptest-1.ipcheck.ing,Proxy1
-DOMAIN,ptest-2.ipcheck.ing,Proxy2
-DOMAIN,ptest-3.ipcheck.ing,Proxy3
-DOMAIN,ptest-4.ipcheck.ing,Proxy4
-DOMAIN,ptest-5.ipcheck.ing,Proxy5
-DOMAIN,ptest-6.ipcheck.ing,Proxy6
-DOMAIN,ptest-7.ipcheck.ing,Proxy7
-DOMAIN,ptest-8.ipcheck.ing,Proxy8
-```
+The changes in this fork - key-free sources, geolocation provider trimming, the Netlify function adapter and the later refactoring - were largely developed with AI assistance, as reflected in the commit history.
 
-## 😶‍🌫️ Additional Notes
-
-When version 2.0 was released, I said that 70% of the code for this program was not written by me, but by ChatGPT. After about 90 interactions, plus some minor manual adjustments, the entire codebase was completed.
-
-Of course, the architecture and UI still required my own design.
-
-With the release of version 3.0 and subsequent versions, the proportion of code written with the help of ChatGPT has gradually decreased, now estimated to be between 40% and 50%. On the contrary, in this process, I went from having no knowledge of JavaScript and Vue to being able to understand most of the JS code, and I can now write some on my own.
-
-Thanks to AI, it has given me, an unemployed product manager, a rapid opportunity to learn programming.
-
-## 🌟 Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=jason5ng32/MyIP&type=Date)](https://star-history.com/#jason5ng32/MyIP&Date)
-
-## 💖 Sponsors
-
-As a open source project, I'm very grateful to the following sponsors for their support:
-
-<a href="https://www.digitalocean.com/?refcode=fd2634a3981b&utm_campaign=Referral_Invite&utm_medium=Referral_Program&utm_source=badge"><img src="https://opensource.nyc3.cdn.digitaloceanspaces.com/attribution/assets/SVG/DO_Logo_horizontal_blue.svg" height="40px" title="DigitalOcean" /></a>
-
-<a href="https://www.cloudflare.com/lp/project-alexandria/"><img src="https://cf-assets.www.cloudflare.com/zkvhlag99gkb/69RwBidpiEHCDZ9rFVVk7T/092507edbed698420b89658e5a6d5105/CF_logo_stacked_blktype.png" alt="Cloudflare Project Alexandria" title="Cloudflare Project Alexandria" height="60px" /></a>
+This fork is distributed under the MIT License. See [LICENSE](LICENSE).
