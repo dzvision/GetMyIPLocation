@@ -291,6 +291,8 @@
     "StatusAvailable": "OK",
     "StatusUnavailable": "Unavailable",
     "StatusTimeout": "Timeout or Unavailable",
+    "Domestic": "Domestic",
+    "Global": "Global",
     "checking": "Checking...",
     "minTestTime": "Min Test Time: ",
     "RefreshThisTest": "Refresh This Test"

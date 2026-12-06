@@ -91,7 +91,11 @@ docker build -t myip .
 docker run -d -p 18966:18966 --name myip myip
 ```
 
-Dockerfile 会构建前端并在容器内同时启动前后端服务。注意仓库中的 `docker-compose.yml` 仍引用上游镜像；如果要用 Compose 运行本 fork，请把它改为 `build: .`。
+Dockerfile 会构建前端并在容器内同时启动前后端服务。仓库自带的 `docker-compose.yml` 会直接使用本地 Dockerfile 构建本 fork，无需再改镜像：
+
+```bash
+docker compose up -d --build
+```
 
 ### 各部署方式的接口可用性
 

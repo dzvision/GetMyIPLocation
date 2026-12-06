@@ -91,7 +91,11 @@ docker build -t myip .
 docker run -d -p 18966:18966 --name myip myip
 ```
 
-The Dockerfile builds the frontend and starts both servers in the container. Note that the bundled `docker-compose.yml` still references the upstream image; change it to `build: .` if you want Compose to run this fork instead.
+The Dockerfile builds the frontend and starts both servers in the container. The bundled `docker-compose.yml` builds this fork from the local Dockerfile, so Compose needs no image change:
+
+```bash
+docker compose up -d --build
+```
 
 ### Endpoint availability
 

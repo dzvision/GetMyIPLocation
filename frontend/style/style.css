@@ -325,3 +325,105 @@ footer {
 .jn-check-light:focus {
   border-color: #212529;
 }
+/* ============================================================
+   v4 视觉层：胶囊导航 + 灰阶卡片皮肤
+   仅覆盖视觉属性，不改任何组件的 DOM 与布局结构
+   ============================================================ */
+:root {
+  --jn-bg: #f8f9fa;
+  --jn-surface: #ffffff;
+  --jn-surface-soft: #f6f7f9;
+  --jn-line: #e8eaed;
+  --jn-line-strong: #d9dce0;
+  --jn-text: #1d2023;
+  --jn-text-secondary: #6b7280;
+  --jn-radius: 12px;
+  --jn-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 18px rgba(0, 0, 0, .05);
+}
+body.body-dark-mode {
+  --jn-bg: #17181a;
+  --jn-surface: #1f2124;
+  --jn-surface-soft: #26282c;
+  --jn-line: #33363a;
+  --jn-line-strong: #41454a;
+  --jn-text: #f2f3f4;
+  --jn-text-secondary: #a9b0b8;
+  --jn-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+}
+
+body {
+  background-color: var(--jn-bg);
+}
+
+/* 胶囊导航去掉旧的下边框 */
+.jn-navbar-top {
+  border-bottom: 0;
+  background: transparent;
+}
+
+/* 主容器给胶囊导航留出空间 */
+.jn-container {
+  padding-top: 3.5rem;
+}
+
+/* 统一卡片皮肤 */
+.jn-card {
+  border-radius: var(--jn-radius);
+  border: 1px solid var(--jn-line);
+  box-shadow: var(--jn-shadow);
+  background-color: var(--jn-surface);
+}
+.dark-mode.jn-card,
+.jn-card.dark-mode {
+  background-color: var(--jn-surface);
+  border-color: var(--jn-line);
+}
+
+/* 卡片头（IP 卡片）浅灰底 */
+.card-header.jn-ip-title,
+.jn-ip-title {
+  background-color: var(--jn-surface-soft) !important;
+  border-bottom: 1px solid var(--jn-line) !important;
+  border-radius: var(--jn-radius) var(--jn-radius) 0 0;
+}
+
+/* IP 详情行：虚线分隔、宽松间距 */
+.jn-list-group-item {
+  border-bottom: 1px dashed var(--jn-line) !important;
+}
+
+/* 各区块说明文字 */
+.text-secondary p {
+  color: var(--jn-text-secondary);
+}
+
+/* WebRTC / DNS 小提示框：浅蓝、浅绿圆角块 */
+.card-body .alert-info {
+  background-color: rgba(59, 91, 219, .09) !important;
+  color: var(--jn-text) !important;
+  border: 0;
+  border-radius: 8px;
+}
+.card-body .alert-success {
+  background-color: rgba(26, 143, 60, .09) !important;
+  color: var(--jn-text) !important;
+  border: 0;
+  border-radius: 8px;
+}
+
+/* 高级工具卡片圆角 */
+.jn-adv-card {
+  border-radius: var(--jn-radius);
+}
+
+/* 网速卡片内下拉与按钮圆角 */
+.speed-test-section .form-select,
+.speed-test-section .input-group-text,
+.speed-test-section .btn {
+  border-radius: 6px;
+}
+
+/* 章节标题尺寸 */
+.jn-title2 h2 {
+  font-size: 1.4rem;
+}
