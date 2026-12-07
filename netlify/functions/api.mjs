@@ -1,22 +1,20 @@
 import configs from '../../api/configs.js';
-import ipchecking from '../../api/ipcheck-ing.js';
 import ipinfo from '../../api/ipinfo-io.js';
 import ipapiCom from '../../api/ipapi-com.js';
 import ipapiIs from '../../api/ipapi-is.js';
 import ip2location from '../../api/ip2location-io.js';
 import ipsb from '../../api/ip-sb.js';
 import cfRadar from '../../api/cf-radar.js';
-import getUserInfo from '../../api/get-user-info.js';
-import updateUserAchievement from '../../api/update-user-achievement.js';
+import dnsResolver from '../../api/dns-resolver.js';
+import getWhois from '../../api/get-whois.js';
+import macChecker from '../../api/mac-checker.js';
+import googleMap from '../../api/google-map.js';
 
 // The frontend still uses the historical endpoint names (e.g. /api/ipinfo),
 // while the api/ directory uses versioned file names (ipinfo-io.js).
 // Keep both spellings working so the Netlify deployment behaves like Vercel.
 const handlers = {
     'configs': configs,
-
-    'ipchecking': ipchecking,
-    'ipcheck-ing': ipchecking,
 
     'ipinfo': ipinfo,
     'ipinfo-io': ipinfo,
@@ -36,14 +34,17 @@ const handlers = {
     'cfradar': cfRadar,
     'cf-radar': cfRadar,
 
-    'getuserinfo': getUserInfo,
-    'get-user-info': getUserInfo,
+    'dnsresolver': dnsResolver,
+    'dns-resolver': dnsResolver,
 
-    'updateuserachievement': updateUserAchievement,
-    'update-user-achievement': updateUserAchievement,
+    'whois': getWhois,
+    'get-whois': getWhois,
 
-    // The MaxMind database is not shipped inside the function bundle.
-    'maxmind': (req, res) => res.status(503).json({ error: 'MaxMind database is not available on Netlify' }),
+    'macchecker': macChecker,
+    'mac-checker': macChecker,
+
+    'map': googleMap,
+    'google-map': googleMap,
 };
 
 function jsonResponse(status, payload) {
@@ -123,21 +124,43 @@ export default async (request, context) => {
 
     const res = {
         statusCode: 200,
+        headers: {},
         status(code) {
             this.statusCode = code;
             return this;
         },
+        setHeader(name, value) {
+            this.headers[name] = value;
+            return this;
+        },
+        set(headers) {
+            Object.assign(this.headers, headers);
+            return this;
+        },
         json(payload) {
-            return setResponse(jsonResponse(this.statusCode, payload));
+            return setResponse(new Response(JSON.stringify(payload), {
+                status: this.statusCode,
+                headers: {
+                    'content-type': 'application/json; charset=utf-8',
+                    'cache-control': 'no-store',
+                    ...this.headers,
+                },
+            }));
         },
         send(payload) {
+            if (payload instanceof Uint8Array) {
+                return setResponse(new Response(payload, {
+                    status: this.statusCode,
+                    headers: { 'cache-control': 'no-store', ...this.headers },
+                }));
+            }
             if (typeof payload === 'object' && payload !== null) {
                 return this.json(payload);
             }
             const body = payload ?? '';
             return setResponse(new Response(body === '' ? null : body, {
                 status: this.statusCode,
-                headers: { 'content-type': 'text/plain; charset=utf-8' },
+                headers: { 'content-type': 'text/plain; charset=utf-8', ...this.headers },
             }));
         },
         end(payload) {

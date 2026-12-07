@@ -1,139 +1,4 @@
 {
-  "user": {
-    "SignIn": "Sign In",
-    "SignInWithGoogle": "Sign In with Google",
-    "SignInWithGithub": "Sign In with GitHub",
-    "SignOut": "Sign Out",
-    "SignInToView": "Sign In to View",
-    "SignInToUse": "Please sign in to use",
-    "InvalidUserToken": "Invalid User Token",
-    "MyAchievements": "My Achievements",
-    "Fields": {
-      "User": "User",
-      "CreatedAt": "Created At",
-      "LastLogin": "Last Login",
-      "Level": "User Level",
-      "FunctionUses": "Advanced Usage",
-      "Times": "Times",
-      "Fetching": "Fetching..."
-    },
-    "Level": {
-      "Standard": "Standard User",
-      "Premium": "Premium User",
-      "Owner": "Administrator",
-      "Developer": "Developer",
-      "HonoraryMember": "Honorary Member"
-    },
-    "Benefits": {
-      "Title": "User Benefits",
-      "Benefit": "Benefit",
-      "Note1": "As an open-source product, your use of IPCheck.ing is free of charge.",
-      "Note2": "However, to prevent abuse, we limit some features. By logging in, you will receive the following benefits:",
-      "Benefit1": "When you use IPCheck.ing as IP data source, all fields are displayed in full.",
-      "Benefit2": "You can use the invisibility test.",
-      "Benefit3": "You can view your own achievement badges",
-      "Benefit4": "Reduces access restrictions on some features.",
-      "FootNote": "More benefits are being developed..."
-    },
-    "Achievements": {
-      "Title": "Achievements",
-      "Note": "While using IPCheck.ing, you may trigger some achievements. Here you can see all your achievements.",
-      "Get": "Obtained",
-      "GetCount": "Obtained Achievements",
-      "NotGet": "Not Yet",
-      "NotGetCount": "Not Yet Achievements",
-      "FooterNote": "Sometimes, there may be some time-limited achievements.",
-      "Congrats": "🎉 Congratulations",
-      "CongratsMessage": "You have achieved a new accomplishment!",
-      "NewAchievementIs": "The new achievement is:",
-      "Type": {
-        "IAmHuman": {
-          "Title": "I Am Human",
-          "Meet": "Use IPCheck.ing after logging in"
-        },
-        "BarelyEnough": {
-          "Title": "Barely Enough",
-          "Meet": "Download speed exceeds 100Mb/s"
-        },
-        "RapidPace": {
-          "Title": "Rapid Pace",
-          "Meet": "Download speed exceeds 500Mb/s"
-        },
-        "TorrentFlow": {
-          "Title": "Torrent Flow",
-          "Meet": "Download speed exceeds 1000Mb/s"
-        },
-        "SteadyGoing": {
-          "Title": "Steady Going",
-          "Meet": "Upload speed exceeds 50Mb/s"
-        },
-        "TooFastTooSimple": {
-          "Title": "Too Fast Too Simple",
-          "Meet": "Upload speed exceeds 200Mb/s"
-        },
-        "SwiftAscent": {
-          "Title": "Swift Ascent",
-          "Meet": "Upload speed exceeds 1000Mb/s"
-        },
-        "SurfaceCheck": {
-          "Title": "Surface Check",
-          "Meet": "Complete a security checklist item"
-        },
-        "HalfwayThere": {
-          "Title": "Halfway There",
-          "Meet": "Complete 50% of the security checklist"
-        },
-        "FullySecured": {
-          "Title": "Fully Secured",
-          "Meet": "Complete the entire security checklist"
-        },
-        "JustInCase": {
-          "Title": "Just In Case",
-          "Meet": "Complete a stealth test"
-        },
-        "HiddenWell": {
-          "Title": "Hidden Well",
-          "Meet": "Proxy and VPN probability are both 0 in the stealth test"
-        },
-        "SlipUp": {
-          "Title": "Slip Up",
-          "Meet": "Proxy or VPN probability is greater than 50% in the stealth test"
-        },
-        "CleverTrickery": {
-          "Title": "Clever Trickery",
-          "Meet": "Viewed all keyboard shortcuts"
-        },
-        "EnergySaver": {
-          "Title": "Energy Saver",
-          "Meet": "Set the program not to run automatically"
-        },
-        "ResourceHog": {
-          "Title": "Resource Hog",
-          "Meet": "Set multiple refreshes for availability"
-        },
-        "MakingBigNews": {
-          "Title": "Making Big News",
-          "Meet": "Advanced function calls exceed 1000 times"
-        },
-        "GenerousDonor": {
-          "Title": "Generous Donor",
-          "Meet": "Donated to the IPCheck.ing project"
-        },
-        "ItIsOpen": {
-          "Title": "It Is Open",
-          "Meet": "Found a blocked website in the Censorship Check"
-        },
-        "CuriousCat": {
-          "Title": "Curious Cat",
-          "Meet": "Query IPCheck.ing information in the Whois Search"
-        },
-        "CrossingTheWall": {
-          "Title": "Crossing The Wall",
-          "Meet": "All 8 test IPs are different in the Rule Test"
-        }
-      }
-    }
-  },
   "nav": {
     "id": "nav",
     "Title": "IPCheck.ing",
@@ -154,8 +19,6 @@
       "systemAuto": "Auto",
       "colorLight": "Day",
       "colorDark": "Night",
-      "ipSourcesToCheck": "Servers To Check IPs",
-      "ipSourcesToCheckTips": "Select the number of servers to check your IP address. The more servers you select, the more time it will take to complete the check.",
       "appSettings": "Program Settings",
       "autoRun": "Auto Run",
       "autoRunTips": "If disabled, the app will only check the local IP and will not run tests automatically.",
@@ -168,9 +31,7 @@
       "popupConnectivityNotifications": "Pop-up Connectivity Alerts",
       "popupConnectivityNotificationsTips": "When enabled, the initial check's results are shown as a pop-up alert.",
       "ipDB": "IP Geolocation Database",
-      "ipDBTips": "You can select the default IP geolocation source to use. If the selected source is unavailable, the system will use the subsequent sources in order.",
-      "language": "Language Setting",
-      "languageTips": "Refreshing the browser will take effect."
+      "ipDBTips": "You can select the default IP geolocation source to use. If the selected source is unavailable, the system will use the subsequent sources in order."
     }
   },
   "securitychecklist": {
@@ -276,99 +137,8 @@
     "TestGroup": "Test Group",
     "ControlGroup": "Control Group"
   },
-  "invisibilitytest": {
-    "Title": "Invisibility Test",
-    "Note": "When you use a proxy or VPN, do the websites you visit really not know that you are using a proxy? Are you truly invisible? We will use various methods to try to calculate the vulnerabilities in your disguise and find evidence that you are using a proxy. Although some test results may not be completely accurate, this test is still highly informative.",
-    "Note2": "After clicking Run, the system will run a script that usually completes all tests within 10 seconds. During this process, your IP information, browser information, etc. will be collected and analyzed in the background.",
-    "Run": "Run Test",
-    "fetchError": "Unable to fetch test results",
-    "yourIP": "Your main test IP is",
-    "proxyScore": "Proxy Percentage",
-    "VPNScore": "VPN Percentage",
-    "isProxy": "You may be using a proxy.",
-    "notProxy": "No evidence of you using a proxy was found.",
-    "isVPN": "You may be using a VPN.",
-    "notVPN": "No evidence of you using a VPN was found.",
-    "itemName": "Test Item",
-    "itemProxyResult": "Test Result",
-    "itemComment": "Analysis",
-    "agreement": "I agree",
-    "blocklist": {
-      "proxy": {
-        "title": "Proxy List",
-        "positive": "Your IP is in the Proxy list.",
-        "negative": "Your IP is not in the Proxy list."
-      },
-      "vpn": {
-        "title": "VPN List",
-        "positive": "Your IP is in the VPN list.",
-        "negative": "Your IP is not in the VPN list."
-      },
-      "vpnExitNode": {
-        "title": "VPN Exit Node List",
-        "positive": "Your IP is in the VPN exit node list.",
-        "negative": "Your IP is not in the VPN exit node list."
-      }
-    },
-    "headers": {
-      "title": "HTTP Headers",
-      "positive": "Your HTTP headers contain proxy information, indicating that you may be using a proxy.",
-      "negative": "Your HTTP headers do not contain proxy information."
-    },
-    "datacenter": {
-      "title": "Datacenter IP",
-      "positive": "Your IP is a datacenter IP, which is not typically used by regular users.",
-      "negative": "Your IP is not a datacenter IP."
-    },
-    "tcp": {
-      "title": "TCP Fingerprint",
-      "positive": "The system you are connecting to is different from your computer system, indicating that you may be using a proxy. Although the system's judgment may not be accurate, it is certain that the two systems are different.",
-      "computer": "Your computer system is: ",
-      "server": "The system you are connecting to may be: ",
-      "negative": "The system you are connecting to is the same as your computer system."
-    },
-    "timezone": {
-      "title": "Timezone Difference",
-      "positive": "Your timezone does not match the geolocation timezone of your IP, indicating that you may be using a proxy.",
-      "computer": "Your timezone is: ",
-      "server": "The geolocation timezone of your IP is: ",
-      "negative": "Your timezone matches the geolocation timezone of your IP."
-    },
-    "net": {
-      "title": "Network Behavior",
-      "positive": "Based on the client network behavior, it is found that you may be using a proxy or VPN.",
-      "negative": "Based on the client network behavior, it is found that you are not using a proxy or VPN."
-    },
-    "webrtc": {
-      "title": "WebRTC Detection",
-      "positive": "WebRTC detected multiple IP addresses from different regions, indicating that you may be using a proxy or VPN.",
-      "ipsAre": "The IP addresses are: ",
-      "negative": "No evidence of multiple IP addresses from different regions was found in WebRTC detection."
-    },
-    "flow": {
-      "title": "Traffic Characteristics",
-      "positive": "Based on the TCP/IP traffic characteristics, it is found that you may be using a proxy or VPN.",
-      "negative": "Based on the TCP/IP traffic characteristics, it is found that you are not using a proxy or VPN."
-    },
-    "latencyVSWS": {
-      "title": "TCP vs WebSocket Latency",
-      "positive": "The difference between TCP and WebSocket latency is large, indicating that you may be using a proxy or VPN.",
-      "fromTCP": "TCP latency value: ",
-      "fromWS": "WebSocket latency value: ",
-      "negative": "The difference between TCP and WebSocket latency is not large, indicating that you may not be using a proxy or VPN."
-    },
-    "latencyVSPing": {
-      "title": "TCP vs Ping Latency",
-      "positive": "TCP latency and Ping difference is large, indicating that you may be using a proxy or VPN.",
-      "negative": "TCP latency and Ping difference is not large, indicating that you may not be using a proxy or VPN."
-    },
-    "highlatency": {
-      "title": "High Latency Analysis",
-      "positive": "High latency analysis indicates that you may be using a proxy or VPN.",
-      "negative": "No evidence of you using a proxy or VPN was found in high latency analysis."
-    }
-  },
   "advancedtools": {
+    "AdblockTest": "Check what your ad blocker, DNS filter or VPN actually blocks",
     "Title": "Advanced Tools",
     "Note": "Tools that are used relatively infrequently, but are very useful when performing network testing.",
     "PingTestNote": "Global Ping value test",
@@ -377,7 +147,6 @@
     "RuleTestNote": "Check the rule settings of proxy software",
     "CensorshipCheck": "Check if a website is blocked in some countries",
     "Whois": "Search for domain/IP registration information",
-    "InvisibilityTest": "Check if you are using a proxy or VPN",
     "MacChecker": "Query information of a physical address",
     "BrowserInfo": "Check browser information and fingerprint",
     "SecurityChecklist": "Guide to securing your digital life"
@@ -453,6 +222,7 @@
     "CopyIP": "Copy IP Address",
     "InfoMask": "Hide IP Information",
     "QueryIP": "Query IP Address",
+    "InstallApp": "Install App",
     "GithubLink": "View Source Code on GitHub",
     "RefreshRuleTests": "Refresh Rule Tests",
     "qualityScoreExplain": "The IP quality score is calculated based on multiple weighted factors, including the type of IP, whether it is a proxy/VPN, and the number of recent attack events detected from this IP. A higher score indicates better IP quality, reducing the likelihood of being blocked by risk control on some websites."
@@ -521,9 +291,21 @@
     "StatusAvailable": "OK",
     "StatusUnavailable": "Unavailable",
     "StatusTimeout": "Timeout or Unavailable",
+    "Domestic": "Domestic",
+    "Global": "Global",
     "checking": "Checking...",
     "minTestTime": "Min Test Time: ",
-    "RefreshThisTest": "Refresh This Test"
+    "RefreshThisTest": "Refresh This Test",
+    "sites": {
+      "taobao": "Taobao",
+      "baidu": "Baidu",
+      "wechat": "WeChat",
+      "bytedance": "ByteDance",
+      "cloudflare": "Cloudflare",
+      "google": "Google",
+      "github": "GitHub",
+      "chatgpt": "ChatGPT"
+    }
   },
   "webrtc": {
     "id": "webrtc",
@@ -655,15 +437,94 @@
     "Preferences": "Open Preferences",
     "About": "Open About panel",
     "Whois": "Open Whois Search panel",
-    "InvisibilityTest": "Open Invisibility Test panel",
     "MacChecker": "Open MAC lookup panel",
     "BrowserInfo": "Open Browser Info panel",
     "fullScreenAdvancedTools": "Full Screen Advanced Tools",
     "Curl": "Command Line API",
     "SecurityChecklist": "Open Security Checklist panel"
   },
+  "adblocktest":   {
+    "Title": "Ad & Tracker Blocking Test",
+    "Note": "Built for anyone who runs an ad or tracker blocker: an extension such as uBlock Origin or Privacy Badger, a browser with built-in blocking, or filtering on a DNS service, VPN or router. The test has your browser contact well-known ad, analytics, social and device-maker endpoints, fetches popular tracking scripts without running them, and places bait elements that cosmetic filters hide, then shows what got through.",
+    "Note2": "A higher score is not automatically better. Not every tracker works against you: error reporting helps sites fix crashes, analytics helps them improve, and ads pay for much of the free web; some device-maker endpoints also deliver updates or notifications. Read the result as a map of what your setup lets through, and decide for yourself what is worth blocking.",
+    "Note3": "Requests that are not blocked do reach those services, without cookies or a referrer. Results stay in your browser and are not sent to us. An endpoint your network cannot reach for any other reason also shows as blocked.",
+    "Selected": "Selected checks:",
+    "SelectAll": "Select all",
+    "Invert": "Invert",
+    "Run": "Start test",
+    "Rerun": "Run again",
+    "Hint": "Choose what to test, then start",
+    "Score": "Blocked share",
+    "Progress": "{done} / {total} checked",
+    "GroupCount": "{blocked} / {total} blocked",
+    "NothingOpen": "No request was confirmed as not blocked.",
+    "NothingBlocked": "No request was confirmed as blocked.",
+    "Version": "Test list version: {version}",
+    "Limitation": "These probes are plain requests sent by this page, not the way a website actually loads ads or scripts: filter rules aimed only at a specific request type (such as scripts or images) may let a probe through yet still block the real thing on a website.",
+    "count": {
+      "blocked": "Blocked",
+      "open": "Not blocked",
+      "unknown": "No answer"
+    },
+    "filter": {
+      "all": "All",
+      "open": "Not blocked only",
+      "blocked": "Blocked only"
+    },
+    "status": {
+      "blocked": "Blocked",
+      "open": "Not blocked",
+      "unknown": "No answer",
+      "pending": "Waiting"
+    },
+    "cosmeticStatus": {
+      "blocked": "Hidden",
+      "open": "Visible",
+      "unknown": "No answer",
+      "pending": "Waiting"
+    },
+    "cosmetic": {
+      "ad-container": "Ad container",
+      "adsense-slot": "AdSense slot"
+    },
+    "group": {
+      "ads": {
+        "title": "Ad networks",
+        "desc": "Ad servers and ad exchanges, checked by domain."
+      },
+      "analytics": {
+        "title": "Analytics & session recording",
+        "desc": "Visitor statistics, heatmap and session replay services."
+      },
+      "social": {
+        "title": "Social network trackers",
+        "desc": "Pixels and conversion trackers run by social platforms."
+      },
+      "errors": {
+        "title": "Error & performance monitoring",
+        "desc": "Crash reporting and real-user monitoring services."
+      },
+      "oem": {
+        "title": "Device maker telemetry",
+        "desc": "Telemetry and ad endpoints of phone, TV and device makers. Your browser never calls them on its own, so mainly DNS, VPN and router filters list them."
+      },
+      "scripts": {
+        "title": "Tracking scripts",
+        "desc": "Exact URLs of popular tag and pixel scripts, fetched but never run. Filters that match by path can catch these even where the domain itself is allowed."
+      },
+      "cosmetic": {
+        "title": "Element hiding",
+        "desc": "Bait elements shaped like ad slots. Only a blocker inside the browser can hide them; DNS, VPN and router filters never do, so this part is left out of the score."
+      }
+    },
+    "layer": {
+      "browser": "Bait elements were hidden: a blocker is working inside your browser, either an extension or the browser's own.",
+      "network": "Requests were blocked but the bait elements were not hidden: the blocking most likely happens outside the page, at a DNS service, VPN or router, or in the browser's tracking protection.",
+      "none": "Nothing was blocked: no ad or tracker blocking was found in this browser or on this network."
+    }
+  },
   "page": {
-    "title": "IPCheck.ing - Check My IP Address and Geolocation - Check WebRTC Connection IP - DNS Leak Test - Speed Test - Jason Ng Open Source",
+    "title": "MyIP - Check My IP Address and Geolocation - Check WebRTC Connection IP - DNS Leak Test - Speed Test - Open Source",
     "description": "A better and open source IP Toolbox. Easy to check what's your IPs, IP information, check for DNS leaks, examine WebRTC connections, test website availability, lookup DNS record, lookup Whois, and test latency from around the world.",
     "keywords": "MyIP,IP Tool,My IP,IP check,IP lookup,DNS leak test,WebRTC test,Speed test,DNS lookup,Whois lookup, Ping test, privacy test",
     "footerLink": "https://github.com/jason5ng32/MyIP",
@@ -1062,10 +923,6 @@
           {
             "type": "add",
             "change": "Added browser information query feature"
-          },
-          {
-            "type": "add",
-            "change": "Added MaxMind GeoIP database"
           },
           {
             "type": "improve",

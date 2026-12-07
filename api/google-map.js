@@ -1,4 +1,3 @@
-import { get } from 'https';
 import { refererCheck } from '../common/referer-check.js';
 
 // 验证请求合法性
@@ -38,7 +37,7 @@ const styles = {
     ]
 };
 
-export default (req, res) => {
+export default async (req, res) => {
     // 限制只能从指定域名访问
     const referer = req.headers.referer;
     if (!refererCheck(referer)) {
@@ -57,13 +56,16 @@ export default (req, res) => {
         return res.status(400).json({ error: 'Missing latitude, longitude, or language' });
     }
 
+    const apiKeys = (process.env.GOOGLE_MAP_API_KEY || '').split(',').filter(Boolean);
+    if (apiKeys.length === 0) {
+        return res.status(500).json({ error: 'GOOGLE_MAP_API_KEY is not configured' });
+    }
+    const apiKey = apiKeys[Math.floor(Math.random() * apiKeys.length)];
+
     const mapSize = '500x400';
     const fmt = 'jpg';
     const scale = 2;
     const zoom = 3;
-
-    const apiKeys = (process.env.GOOGLE_MAP_API_KEY || '').split(',');
-    const apiKey = apiKeys[Math.floor(Math.random() * apiKeys.length)];
 
     let styleParam = '';
     if (CanvasMode === 'Dark') {
@@ -72,9 +74,17 @@ export default (req, res) => {
 
     const url = `https://maps.googleapis.com/maps/api/staticmap?center=${latitude},${longitude}&markers=color:blue%7C${latitude},${longitude}&scale=${scale}&zoom=${zoom}&maptype=roadmap&language=${language}&format=${fmt}&size=${mapSize}&style=${styleParam}&key=${apiKey}`;
 
-    get(url, apiRes => {
-        apiRes.pipe(res);
-    }).on('error', (e) => {
-        res.status(500).json({ error: e.message });
-    });
+    try {
+        const upstream = await fetch(url);
+        if (!upstream.ok) {
+            return res.status(upstream.status).json({ error: `Google Maps request failed: ${upstream.status}` });
+        }
+        const contentType = upstream.headers.get('content-type') || 'image/jpeg';
+        const image = Buffer.from(await upstream.arrayBuffer());
+        res.setHeader('Content-Type', contentType);
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        return res.send(image);
+    } catch (e) {
+        return res.status(500).json({ error: e.message });
+    }
 };

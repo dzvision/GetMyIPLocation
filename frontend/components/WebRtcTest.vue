@@ -187,19 +187,22 @@ const determineNATType = (candidate) => {
   }
 };
 
-// 通过 Maxmind 获取 IP 地区归属
+// 通过免 Key 地理库获取 IP 地区归属
 const fetchCountryCode = async (ip) => {
   let setLang = lang.value;
   if (setLang === 'zh') {
     setLang = 'zh-CN';
   }
-  const source = store.ipDBs.find(source => source.text === "MaxMind");
+  const sourceID = store.userPreferences.ipGeoSource || 2;
+  const source = store.ipDBs.find(source => source.id === sourceID && source.enabled)
+    || store.ipDBs.find(source => source.enabled);
+  if (!source) return null;
 
   try {
     const url = store.getDbUrl(source.id, ip, setLang);
     const response = await fetch(url);
     const data = await response.json();
-    const ipData = transformDataFromIPapi(data, source.id, t, lang.value);
+    const ipData = transformDataFromIPapi(data, lang.value);
 
     if (ipData) {
       let country_code = ipData.country_code.toLowerCase();

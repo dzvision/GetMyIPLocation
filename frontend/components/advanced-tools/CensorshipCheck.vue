@@ -166,7 +166,6 @@ const store = useMainStore();
 const isDarkMode = computed(() => store.isDarkMode);
 const isMobile = computed(() => store.isMobile);
 const lang = computed(() => store.lang);
-const isSignedIn = computed(() => store.isSignedIn);
 const highRiskCountries = ['CN', 'RU', 'TR', 'SA'];
 const censorshipResults = ref([]);
 const censorshipCheckStatus = ref("idle");
@@ -386,19 +385,7 @@ const calResult = (testResults) => {
         blockedCountries.value = blockedHighRiskCountries;
         isBlocked.value = blockedHighRiskCountries.length > 0;
     }
-    if (isSignedIn.value) {
-        checkAchievements();
-    }
 };
-
-// 检查是否达成成就
-const checkAchievements = () => {
-    if (isBlocked.value) {
-        if (!store.userAchievements.ItIsOpen.achieved) {
-            store.setTriggerUpdateAchievements('ItIsOpen');
-        }
-    }
-}
 
 // 一些动画效果
 const beforeEnter = (el) => {

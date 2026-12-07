@@ -1,8 +1,7 @@
 <template>
     <div class="card jn-card keyboard-shortcut-card" :class="{
             'dark-mode dark-mode-border': isDarkMode,
-            'jn-ip-card1 jn-hover-card': !isMobile && ipGeoSource === 0,
-            'jn-ip-card2 jn-hover-card': !isMobile && ipGeoSource !== 0,
+            'jn-ip-card2 jn-hover-card': !isMobile,
         }">
         <div class="card-header jn-ip-title jn-link1"
             :class="{ 'dark-mode-title': isDarkMode, 'bg-light': !isDarkMode }" style="font-weight: bold;">
@@ -83,95 +82,6 @@
                         </span>
                     </li>
 
-                    <li v-show=" ipGeoSource === 0 && card.type !== t('ipInfos.advancedData.type.unknownType')"
-                        class="jn-list-group-item" :class="{ 'dark-mode': isDarkMode }">
-                        <span class="jn-text col-auto">
-                            <i class="bi bi-reception-4"></i>
-                            {{ t('ipInfos.type') }} :&nbsp;
-                        </span>
-                        <span v-if="card.type !=='sign_in_required'" class="col-10 ">
-                            {{ card.type }}
-                            <span v-if="card.proxyOperator !== 'unknown'">
-                                ( {{ card.proxyOperator }} )
-                            </span>
-                        </span>
-
-                        <span v-else class="col-8 text-secondary">
-                            {{ t('user.SignInToView') }}
-                        </span>
-                    </li>
-
-
-                    <li v-show="ipGeoSource === 0 && card.isProxy !== t('ipInfos.advancedData.proxyUnknown')"
-                        class="jn-list-group-item" :class="{ 'dark-mode': isDarkMode }">
-                        <span class="jn-text col-auto">
-                            <i class="bi bi-shield-fill-check"></i>
-                            {{ t('ipInfos.isProxy') }} :&nbsp;
-                        </span>
-                        <span v-if="card.isProxy !=='sign_in_required'" class="col-10 ">
-                            {{ card.isProxy }}
-                            <span v-if="card.proxyProtocol !== t('ipInfos.advancedData.proxyUnknownProtocol')">
-                                ( {{ card.proxyProtocol }} )
-                            </span>
-                        </span>
-                        <span v-else class="col-8 text-secondary">
-                            {{ t('user.SignInToView') }}
-                        </span>
-                    </li>
-
-                    <li v-show=" ipGeoSource === 0" class="jn-list-group-item" :class="{ 'dark-mode': isDarkMode }">
-                        <span class="jn-text col-auto">
-                            <i class="bi bi-house-check"></i>
-                            {{ t('ipInfos.advancedData.Nativeness') }} :&nbsp;
-                        </span>
-                        <span v-if="card.isNativeIP !=='sign_in_required'" class="col-10 ">
-                            <span v-if="card.isNativeIP === true">
-                                <i class="bi bi-check-circle-fill"></i>
-                                {{t('ipInfos.advancedData.NativeIPYes')}}
-                            </span>
-                            <span v-else>
-                                <i class="bi bi-x-circle"></i>
-                                {{t('ipInfos.advancedData.NativeIPNo')}}
-                            </span>
-                        </span>
-
-                        <span v-else class="col-8 text-secondary">
-                            {{ t('user.SignInToView') }}
-                        </span>
-                    </li>
-
-
-                    <li v-show="ipGeoSource === 0" class="jn-list-group-item" :class="{ 'dark-mode': isDarkMode }">
-                        <span class="jn-text col-auto">
-                            <i class="bi bi-speedometer"></i>
-                            {{ t('ipInfos.qualityScore') }} :&nbsp;
-                        </span>
-
-                        <span v-if="card.qualityScore !== 'unknown' && card.qualityScore !== 'sign_in_required'"
-                            class="col-3 jn-ip-score ">
-                            <span class="progress border" :class="[isDarkMode ? 'border-light bg-dark' : 'border-dark']"
-                                role="progressbar" aria-label="Quality Score" aria-valuenow="0" aria-valuemin="0"
-                                aria-valuemax="100">
-                                <span class="progress-bar" :class="[isDarkMode ? 'bg-light' : 'bg-dark']"
-                                    :style='"width:" + card.qualityScore +"%"'></span>
-                            </span>
-                        </span>
-
-                        <span v-if="card.qualityScore !== 'sign_in_required'" class="ps-2">
-                            <span v-if="card.qualityScore === 'unknown'">
-                                {{ t('ipInfos.qualityScoreUnknown') }}
-                            </span>
-                            <span v-else>{{ card.qualityScore }}% <i v-if="!isMobile"
-                                    v-tooltip="t('Tooltips.qualityScoreExplain')"
-                                    class="bi bi-question-circle"></i></span>
-                        </span>
-
-                        <span v-if="card.qualityScore === 'sign_in_required'" class="col-8 text-secondary">
-                            {{ t('user.SignInToView') }}
-                        </span>
-
-                    </li>
-
                     <li v-if="card.asn" class="jn-list-group-item border-0" :class="{ 'dark-mode': isDarkMode }">
                         <span class="jn-text col-auto">
                             <i class="bi bi-buildings"></i>
@@ -239,10 +149,6 @@ const props = defineProps({
     },
     isMobile: {
         type: Boolean,
-        required: true
-    },
-    ipGeoSource: {
-        type: Number,
         required: true
     },
     isMapShown: {

@@ -1,46 +1,13 @@
 // store.js
 import { defineStore } from 'pinia';
-import { getAuth, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged } from "firebase/auth";
-import { auth } from './firebase-init.js';
-import i18n from './locales/i18n';
-const { t } = i18n.global;
+
+// IP 检测服务器数量固定为 6，不再作为用户偏好暴露
+export const IP_CARDS_TO_SHOW = 6;
 
 export const useMainStore = defineStore('main', {
 
   state: () => ({
     lang: 'en',
-    user: null,
-    isSignedIn: false,
-    triggerAchievements: false,
-    triggerUserBenefits: false,
-    triggerRemoteUserInfo: false,
-    triggerUpdateAchievements: false,
-    achievementToUpdate: '',
-    userAchievements: {
-      'IAmHuman': { name: 'IAmHuman', achieved: false, img: 'achievements/iamhuman.webp', showDetails: false, achievedTime: null },
-      'BarelyEnough': { name: 'BarelyEnough', achieved: false, img: '/achievements/barelyenough.webp', showDetails: false, achievedTime: null },
-      'RapidPace': { name: 'RapidPace', achieved: false, img: '/achievements/rapidpace.webp', showDetails: false, achievedTime: null },
-      'TorrentFlow': { name: 'TorrentFlow', achieved: false, img: '/achievements/torrentflow.webp', showDetails: false, achievedTime: null },
-      'SteadyGoing': { name: 'SteadyGoing', achieved: false, img: '/achievements/steadygoing.webp', showDetails: false, achievedTime: null },
-      'TooFastTooSimple': { name: 'TooFastTooSimple', achieved: false, img: '/achievements/toofasttoosimple.webp', showDetails: false, achievedTime: null },
-      'SwiftAscent': { name: 'SwiftAscent', achieved: false, img: '/achievements/swiftascent.webp', showDetails: false, achievedTime: null },
-      'SurfaceCheck': { name: 'SurfaceCheck', achieved: false, img: '/achievements/surfacecheck.webp', showDetails: false, achievedTime: null },
-      'HalfwayThere': { name: 'HalfwayThere', achieved: false, img: '/achievements/halfwaythere.webp', showDetails: false, achievedTime: null },
-      'FullySecured': { name: 'FullySecured', achieved: false, img: '/achievements/fullysecured.webp', showDetails: false, achievedTime: null },
-      'JustInCase': { name: 'JustInCase', achieved: false, img: '/achievements/justincase.webp', showDetails: false, achievedTime: null },
-      'HiddenWell': { name: 'HiddenWell', achieved: false, img: '/achievements/hiddenwell.webp', showDetails: false, achievedTime: null },
-      'SlipUp': { name: 'SlipUp', achieved: false, img: '/achievements/slipup.webp', showDetails: false, achievedTime: null },
-      'CleverTrickery': { name: 'CleverTrickery', achieved: false, img: '/achievements/clevertrickery.webp', showDetails: false, achievedTime: null },
-      'EnergySaver': { name: 'EnergySaver', achieved: false, img: '/achievements/energysaver.webp', showDetails: false, achievedTime: null },
-      'ResourceHog': { name: 'ResourceHog', achieved: false, img: '/achievements/resourcehog.webp', showDetails: false, achievedTime: null },
-      'MakingBigNews': { name: 'MakingBigNews', achieved: false, img: '/achievements/makingbignews.webp', showDetails: false, achievedTime: null },
-      'GenerousDonor': { name: 'GenerousDonor', achieved: false, img: '/achievements/generousdonor.webp', showDetails: false, achievedTime: null },
-      'ItIsOpen': { name: 'ItIsOpen', achieved: false, img: '/achievements/itisopen.webp', showDetails: false, achievedTime: null },
-      'CuriousCat': { name: 'CuriousCat', achieved: false, img: '/achievements/curiouscat.webp', showDetails: false, achievedTime: null },
-      'CrossingTheWall': { name: 'CrossingTheWall', achieved: false, img: '/achievements/crossingthewall.webp', showDetails: false, achievedTime: null },
-    },
-    remoteUserInfo: {},
-    remoteUserInfoFetched: false,
     currentPath: {},
     mountingStatus: {
       ipcheck: false,
@@ -55,7 +22,6 @@ export const useMainStore = defineStore('main', {
       ipv6Domain: import.meta.env.VITE_CURL_IPV6_DOMAIN,
       ipv64Domain: import.meta.env.VITE_CURL_IPV64_DOMAIN,
     },
-    isFireBaseSet: false,
     loadingStatus: {
       ipcheck: false,
       connectivity: false,
@@ -76,7 +42,7 @@ export const useMainStore = defineStore('main', {
       alertDuration: 2000,
     },
     currentSection: 'IPInfo',
-    // 仅保留免 Key 的地理库，不再提供 IPCheck.ing / MaxMind 等需要 Key 的来源
+    // 仅保留免 Key 的地理库，不再提供 IPCheck.ing 等需要 Key 的来源
     ipDBs: [
       { id: 2, text: 'IP-API.com', url: '/api/ipapicom?ip={{ip}}&lang={{lang}}', enabled: true },
       { id: 5, text: 'IP.sb', url: '/api/ipsb?ip={{ip}}', enabled: true },
@@ -160,7 +126,6 @@ export const useMainStore = defineStore('main', {
         autoStart: true,
         hideUnavailableIPStack: false,
         popupConnectivityNotifications: true,
-        ipCardsToShow: 6,
         // Start with IP-API.com because it needs no API key, then fall back
         // to IP.sb automatically if it is unavailable.
         ipGeoSource: 2,
@@ -175,6 +140,8 @@ export const useMainStore = defineStore('main', {
       } else {
         preferencesToStore = defaultPreferences;
       }
+      // 清理旧版本遗留的“IP 检测服务器数量”偏好
+      delete preferencesToStore.ipCardsToShow;
 
       localStorage.setItem('userPreferences', JSON.stringify(preferencesToStore));
       this.setPreferences(preferencesToStore);
@@ -196,85 +163,6 @@ export const useMainStore = defineStore('main', {
     // Change Section
     changeSection(section) {
       this.currentSection = section;
-    },
-    // 检查 Firebase 环境
-    checkFirebaseEnv() {
-      const envConfigs = {
-        key: import.meta.env.VITE_FIREBASE_API_KEY,
-        domain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-        project: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-      }
-      this.isFireBaseSet = !!envConfigs.key && !!envConfigs.domain && !!envConfigs.project;
-    },
-    // 通过 Google 登录
-    async signInWithGoogle() {
-      const provider = new GoogleAuthProvider();
-      provider.addScope('email');
-      try {
-        const result = await signInWithPopup(auth, provider);
-        this.user = result.user;
-        // 登录成功后刷新浏览器
-        window.location.reload();
-      } catch (error) {
-        this.alert = { alertToShow: true, alertStyle: "text-danger", alertMessage: t('alert.SignInFailedReason') + ' : ' + error, alertTitle: t('alert.SignInFailed') };
-        console.error("Google sign-in failed:", error);
-      }
-    },
-    // 通过 GitHub 登录
-    async signInWithGithub() {
-      const provider = new GithubAuthProvider();
-      provider.addScope('user:email');
-      try {
-        const result = await signInWithPopup(auth, provider);
-        this.user = result.user;
-        // 登录成功后刷新浏览器
-        window.location.reload();
-      } catch (error) {
-        this.alert = { alertToShow: true, alertStyle: "text-danger", alertMessage: t('alert.SignInFailedReason') + ' : ' + error, alertTitle: t('alert.SignInFailed') };
-        console.error("GitHub sign-in failed:", error);
-      }
-    },
-    // 退出登录
-    async signOut() {
-      try {
-        await firebaseSignOut(auth);
-        this.user = null;
-        this.isSignedIn = false;
-      } catch (error) {
-        console.error("Sign out failed:", error);
-      }
-    },
-    // 初始化 Auth 监听
-    initializeAuthListener() {
-      return new Promise((resolve) => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-          this.user = currentUser;
-          if (currentUser) {
-            this.isSignedIn = true;
-          }
-          unsubscribe(); // 获取到用户状态后立即取消订阅
-          resolve();
-        });
-      });
-    },
-    // 触发打开成就
-    setTriggerAchievements(value) {
-      this.triggerAchievements = value;
-    },
-    // 触发打开用户权益
-    setTriggerUserBenefits(value) {
-      this.triggerUserBenefits = value;
-    },
-    // 触发远程获取用户信息
-    setTriggerRemoteUserInfo(value) {
-      if (value) {
-        this.triggerRemoteUserInfo = value;
-      }
-    },
-    // 触发更新成就
-    setTriggerUpdateAchievements(achievement) {
-      this.triggerUpdateAchievements = true;
-      this.achievementToUpdate = achievement;
     }
   }
 });

@@ -1,73 +1,95 @@
 <template>
-    <pwa-install manual-apple="true" manual-chrome="true" disable-screenshots="true"
+    <pwa-install ref="pwaInstallRef" manual-apple="true" manual-chrome="true" disable-screenshots="true"
         manifest-url="/manifest.webmanifest"></pwa-install>
+
+    <button ref="installButtonRef" v-show="showInstallButton" type="button" class="btn btn-primary pwa-install-button"
+        :aria-label="t('Tooltips.InstallApp')" v-tooltip="t('Tooltips.InstallApp')" @click="openInstallDialog">
+        <i class="bi bi-download"></i>
+    </button>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import '@khmyznikov/pwa-install';
-import { detectBrowser, detectOS } from '@/utils/system-detect.js';
+import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
 
+const { t } = useI18n();
 
-// 定义数据
-const isDesktopChrome = ref(true);
-const isAndroidChrome = ref(false);
-const isMacSafari = ref(false);
-const isIosSafari = ref(false);
-const isOtherBrowser = ref(false);
+const pwaInstallRef = ref(null);
+const installButtonRef = ref(null);
+const showInstallButton = ref(false);
+let syncTimer = null;
 
-// 定义方法
-const getBrowser = () => {
-    const os = detectOS();
-    const browser = detectBrowser();
-
-    const androidChrome = browser.isChrome && os.isAndroid;
-    const desktopChrome = browser.isChrome && !os.isAndroid && !os.isIOS;
-    const macSafari = os.isMac && browser.isSafari && !browser.isChrome;
-    const iosSafari = os.isIOS;
-
-    isAndroidChrome.value = androidChrome;
-    isDesktopChrome.value = desktopChrome;
-    isMacSafari.value = macSafari;
-    isIosSafari.value = iosSafari;
-    isOtherBrowser.value = !(androidChrome || desktopChrome || macSafari || iosSafari);
-}
-
-const popupCount = () => {
-    let currentCount = localStorage.getItem('pwaPopupCount') || 0;
-    currentCount = parseInt(currentCount, 10);
-    return currentCount;
-}
-
-const showPWA = () => {
-    const pwaInstall = document.getElementsByTagName('pwa-install')[0];
+// 只允许手动安装，不再自动弹出安装提示
+const syncInstallAvailability = () => {
+    const pwaInstall = pwaInstallRef.value;
     if (!pwaInstall) return;
+    showInstallButton.value = !pwaInstall.isUnderStandaloneMode && pwaInstall.isInstallAvailable;
+};
 
-    pwaInstall.isAppleMobilePlatform = isIosSafari.value;
-    pwaInstall.isAppleDesktopPlatform = isMacSafari.value;
+const handleInstallAvailable = () => {
+    syncInstallAvailability();
+};
 
-    if (!pwaInstall.isUnderStandaloneMode && pwaInstall.isInstallAvailable) {
-        pwaInstall.showDialog(true);
-        const totalPopupCount = popupCount() + 1;
-        localStorage.setItem('pwaPopupCount', totalPopupCount);
-        trackEvent('PWA', 'PWAPopup', 'Show');
-        pwaInstall.addEventListener('pwa-install-success-event', event => {
-            if (event.detail.message.includes('success')) {
-                trackEvent('PWA', 'PWAInstalled', 'Success');
-            }
-        });
+const handleInstallSuccess = (event) => {
+    if (event?.detail?.message?.includes('success')) {
+        trackEvent('PWA', 'PWAInstalled', 'Success');
     }
+    showInstallButton.value = false;
+};
+
+const handleAppInstalled = () => {
+    showInstallButton.value = false;
+};
+
+const openInstallDialog = () => {
+    const pwaInstall = pwaInstallRef.value;
+    if (!pwaInstall) return;
+    pwaInstall.showDialog(true);
+    trackEvent('SideButtons', 'ToggleClick', 'InstallApp');
+};
+
+const adjustButtonPosition = () => {
+    if (!installButtonRef.value) return;
+    const screenWidth = window.innerWidth;
+    const contentWidth = 1600; // 主内容区域的宽度
+    const spaceOnRight = (screenWidth - contentWidth) / 2;
+    installButtonRef.value.style.right = screenWidth > contentWidth ? `${spaceOnRight + 20}px` : '20px';
 };
 
 onMounted(() => {
-    getBrowser();
-    if (popupCount() < 2) {
-        setTimeout(() => {
-            showPWA();
-        }, 30000);
+    const pwaInstall = pwaInstallRef.value;
+    if (pwaInstall) {
+        pwaInstall.addEventListener('pwa-install-available-event', handleInstallAvailable);
+        pwaInstall.addEventListener('pwa-install-success-event', handleInstallSuccess);
     }
+    window.addEventListener('appinstalled', handleAppInstalled);
+    window.addEventListener('resize', adjustButtonPosition);
+    adjustButtonPosition();
+
+    // 自定义元素在挂载后才完成异步的安装可用性检测
+    syncInstallAvailability();
+    syncTimer = setTimeout(syncInstallAvailability, 1500);
+});
+
+onBeforeUnmount(() => {
+    const pwaInstall = pwaInstallRef.value;
+    if (pwaInstall) {
+        pwaInstall.removeEventListener('pwa-install-available-event', handleInstallAvailable);
+        pwaInstall.removeEventListener('pwa-install-success-event', handleInstallSuccess);
+    }
+    window.removeEventListener('appinstalled', handleAppInstalled);
+    window.removeEventListener('resize', adjustButtonPosition);
+    clearTimeout(syncTimer);
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.pwa-install-button {
+    position: fixed;
+    bottom: 112px;
+    right: 20px;
+    z-index: 1050;
+}
+</style>

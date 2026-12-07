@@ -33,3 +33,5 @@ localtest
 # Local deployment/tool state
 .netlify/
 .trae/
+.workbuddy/
+.design/

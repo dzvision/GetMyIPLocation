@@ -1,5 +1,5 @@
 <template>
-  <!-- IP Infos -->
+  <!-- IP Infos — v3 双栏概览：左 IPv4/IPv6 主 IP，右 4 个来源 -->
   <div class="ip-data-section mb-4 mt-4">
     <div class="jn-title2">
       <h2 id="IPInfo" class="col-4" :class="{ 'mobile-h2': isMobile }">🔎 {{ t('ipInfos.Title') }}</h2>
@@ -7,14 +7,65 @@
     <div class="text-secondary">
       <p>{{ t('ipInfos.Notes') }}</p>
     </div>
-    <div class="row">
-      <div v-for="(card, index) in ipDataCards.slice(0, ipCardsToShow)" :key="card.id" :ref="card.id" :class="[colClass, {
-        'jn-opacity': !card.ip || card.ip === t('ipInfos.IPv4Error') || card.ip === t('ipInfos.IPv6Error')
-      }]">
-        <IPCard :card="card" :index="index" :isDarkMode="isDarkMode" :isMobile="isMobile" :ipGeoSource="ipGeoSource"
-          :isMapShown="isMapShown" :isCardsCollapsed="isCardsCollapsed" :copiedStatus="copiedStatus" :configs="configs"
-          :asnInfos="asnInfos" @refresh-card="refreshCard" />
-      </div>
+
+    <div class="jn-ip-overview">
+      <!-- 左栏：本机 IPv4 / IPv6 -->
+      <section class="jn-ip-panel">
+        <div v-for="mainIdx in [0, 5]" :key="ipDataCards[mainIdx].id" class="jn-ip-block"
+          :id="'IPInfo-' + (mainIdx + 1)">
+          <div class="jn-ip-head">
+            <span class="jn-ip-version">{{ mainIdx === 0 ? 'IPv4' : 'IPv6' }}</span>
+            <span v-if="ipDataCards[mainIdx].country_code" class="jn-ip-flag"
+              :class="'fi fi-' + ipDataCards[mainIdx].country_code.toLowerCase()"></span>
+          </div>
+          <div class="jn-ip-line">
+            <span class="jn-ip-value"
+              :class="{ 'jn-ip-broken': !isValidIP(ipDataCards[mainIdx].ip) }">{{ ipDataCards[mainIdx].ip || '—' }}</span>
+            <button class="jn-icon-btn" v-if="isValidIP(ipDataCards[mainIdx].ip)"
+              @click="copyIP(ipDataCards[mainIdx].ip, ipDataCards[mainIdx].id)"
+              v-tooltip="{ title: t('Tooltips.CopyIP'), placement: 'right' }" :aria-label="'Copy ' + ipDataCards[mainIdx].ip">
+              <i class="bi" :class="copiedStatus[ipDataCards[mainIdx].id] ? 'bi-clipboard-check-fill' : 'bi-clipboard-plus'"></i>
+            </button>
+            <button class="jn-icon-btn" @click="refreshCard(ipDataCards[mainIdx], mainIdx)"
+              v-tooltip="{ title: t('Tooltips.RefreshIPCard'), placement: 'right' }" :aria-label="'Refresh ' + ipDataCards[mainIdx].source">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+          <div v-if="isValidIP(ipDataCards[mainIdx].ip)" class="jn-ip-fields">
+            <div class="jn-field"><span class="jn-field-k">Location</span><span class="jn-field-v">{{ [ipDataCards[mainIdx].country_name, ipDataCards[mainIdx].region, ipDataCards[mainIdx].city].filter(Boolean).join(' ') }}</span></div>
+            <div class="jn-field"><span class="jn-field-k">ISP</span><span class="jn-field-v">{{ ipDataCards[mainIdx].isp }}</span></div>
+            <div class="jn-field"><span class="jn-field-k">ASN</span><span class="jn-field-v">{{ ipDataCards[mainIdx].asn }}</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右栏：4 个来源，国内在前、国际在后 -->
+      <section class="jn-ip-panel">
+        <div v-for="sourceIdx in [3, 4, 1, 2]" :key="ipDataCards[sourceIdx].id" class="jn-ip-source"
+          :id="'IPInfo-' + (sourceIdx + 1)">
+          <div class="jn-source-head">
+            <span class="jn-source-name">{{ ipDataCards[sourceIdx].source }}</span>
+            <span class="jn-source-tag" :class="[3, 4].includes(sourceIdx) ? 'jn-tag-cn' : 'jn-tag-intl'">
+              {{ [3, 4].includes(sourceIdx) ? t('connectivity.Domestic') : t('connectivity.Global') }}
+            </span>
+          </div>
+          <div class="jn-source-line">
+            <span class="jn-source-ip" :class="{ 'jn-ip-broken': !isValidIP(ipDataCards[sourceIdx].ip) }">{{ ipDataCards[sourceIdx].ip || '—' }}</span>
+            <button class="jn-icon-btn" v-if="isValidIP(ipDataCards[sourceIdx].ip)"
+              @click="copyIP(ipDataCards[sourceIdx].ip, ipDataCards[sourceIdx].id)"
+              v-tooltip="{ title: t('Tooltips.CopyIP'), placement: 'right' }" :aria-label="'Copy ' + ipDataCards[sourceIdx].ip">
+              <i class="bi" :class="copiedStatus[ipDataCards[sourceIdx].id] ? 'bi-clipboard-check-fill' : 'bi-clipboard-plus'"></i>
+            </button>
+            <button class="jn-icon-btn" @click="refreshCard(ipDataCards[sourceIdx], sourceIdx)"
+              v-tooltip="{ title: t('Tooltips.RefreshIPCard'), placement: 'right' }" :aria-label="'Refresh ' + ipDataCards[sourceIdx].source">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+          <div v-if="isValidIP(ipDataCards[sourceIdx].ip)" class="jn-source-geo">
+            {{ [ipDataCards[sourceIdx].country_name, ipDataCards[sourceIdx].region, ipDataCards[sourceIdx].city, ipDataCards[sourceIdx].isp].filter(Boolean).join(' ') }}
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </template>
@@ -22,14 +73,13 @@
 
 <script setup>
 import { ref, computed, onMounted, reactive, watch } from 'vue';
-import { useMainStore } from '@/store';
+import { useMainStore, IP_CARDS_TO_SHOW } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
 import { isValidIP } from '@/utils/valid-ip.js';
 import { transformDataFromIPapi } from '@/utils/transform-ip-data.js';
 import { getIPFromIPIP, getIPFromCloudflare_V4, getIPFromCloudflare_V6, getIPFromIPApi, getIPFromIPWhoIs, getIPFromVoreTop } from '@/utils/getips';
 import { authenticatedFetch } from '@/utils/authenticated-fetch';
-import IPCard from './ip-infos/IPCard.vue';
 
 
 const { t } = useI18n();
@@ -46,16 +96,17 @@ const lang = computed(() => store.lang);
 const isMapShown = computed(() => userPreferences.value.showMap);
 const isCardsCollapsed = computed(() => userPreferences.value.simpleMode);
 
-// 创建样式
-const colClass = computed(() => {
-  const numCards = ipCardsToShow.value;
-  if (numCards > 0) {
-    // 保证每行不超过三个卡片
-    const colSize = numCards > 3 ? 4 : Math.floor(12 / numCards);
-    return `col-xl-${colSize} col-md-${colSize}  mb-4`;
-  }
-  return 'col-xl-4 col-lg-6 col-md-6 mb-4'; // 默认情况
-});
+// 复制 IP 到剪贴板
+const copyIP = (ip, id) => {
+  navigator.clipboard.writeText(ip).then(() => {
+    copiedStatus.value[id] = true;
+    setTimeout(() => {
+      copiedStatus.value[id] = false;
+    }, 5000);
+  }).catch(err => {
+    console.error('Copy error', err);
+  });
+};
 
 // 默认卡片数据
 const createDefaultCard = () => ({
@@ -114,7 +165,6 @@ const asnInfos = ref({
 });
 
 // 其它数据
-const ipCardsToShow = ref(userPreferences.value.ipCardsToShow);
 const copiedStatus = ref({});
 const IPArray = ref([]);
 const ipGeoSource = ref(userPreferences.value.ipGeoSource);
@@ -160,7 +210,7 @@ const fetchIP = async (cardID, getFromSource) => {
 // 上报数据获取状态，并发送到 store
 const trackFetchStatus = (status) => {
   let allHasFetched = true;
-  for (let i = 0; i < ipCardsToShow.value; i++) {
+  for (let i = 0; i < IP_CARDS_TO_SHOW; i++) {
     if (status[i] === undefined) {
       allHasFetched = false;
     } else {
@@ -183,8 +233,8 @@ const checkAllIPs = async () => {
     () => fetchIP(5, getIPFromCloudflare_V6),
   ];
 
-  // 限制执行的函数数量为 ipCardsToShow 的长度
-  const maxIndex = ipCardsToShow.value;
+  // 固定检测 6 个 IP 源
+  const maxIndex = IP_CARDS_TO_SHOW;
 
   let index = 0;
   const interval = setInterval(() => {
@@ -238,7 +288,7 @@ const fetchIPDetails = async (cardIndex, ip, sourceID = null) => {
       try {
         const url = store.getDbUrl(source.id, ip, setLang);
         const response = await authenticatedFetch(url);
-        const cardData = transformDataFromIPapi(response, source.id, t, lang.value);
+        const cardData = transformDataFromIPapi(response, lang.value);
 
         if (cardData) {
           ipGeoSource.value = source.id;
@@ -361,4 +411,102 @@ defineExpose({
 </script>
 
 <style scoped>
+.jn-ip-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.jn-ip-panel {
+  background: var(--jn-surface, #fff);
+  border: 1px solid var(--jn-line, #e8eaed);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 18px rgba(0, 0, 0, .05);
+  padding: 18px 20px;
+}
+.jn-ip-block + .jn-ip-block {
+  border-top: 1px solid var(--jn-line, #e8eaed);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.jn-ip-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.jn-ip-version {
+  color: var(--jn-text-secondary, #6b7280);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.jn-ip-flag { font-size: 16px; line-height: 1; }
+.jn-ip-line,
+.jn-source-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.jn-ip-value,
+.jn-source-ip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 600;
+  word-break: break-all;
+}
+.jn-source-ip { font-size: 13px; }
+.jn-ip-broken { color: var(--jn-text-secondary, #6b7280); font-size: 12px; font-weight: 400; }
+.jn-icon-btn {
+  border: 0;
+  background: transparent;
+  color: var(--jn-text-secondary, #6b7280);
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 13px;
+}
+.jn-icon-btn:hover { color: var(--jn-text, #1d2023); }
+.jn-ip-fields { font-size: 12px; }
+.jn-field {
+  display: flex;
+  gap: 8px;
+  margin: 5px 0;
+}
+.jn-field-k {
+  color: var(--jn-text-secondary, #6b7280);
+  flex: 0 0 52px;
+}
+.jn-field-v { word-break: break-word; }
+
+/* 右栏来源 */
+.jn-ip-source + .jn-ip-source {
+  border-top: 1px solid var(--jn-line, #e8eaed);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.jn-source-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.jn-source-name { font-weight: 600; font-size: 13px; }
+.jn-source-tag {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.jn-tag-cn { color: #3b5bdb; background: rgba(59, 91, 219, .10); }
+.jn-tag-intl { color: #1a8f3c; background: rgba(26, 143, 60, .10); }
+.jn-source-line { margin-bottom: 4px; }
+.jn-source-geo {
+  color: var(--jn-text-secondary, #6b7280);
+  font-size: 12px;
+  word-break: break-word;
+}
+
+@media (max-width: 992px) {
+  .jn-ip-overview { grid-template-columns: 1fr; }
+}
 </style>
