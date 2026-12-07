@@ -2,7 +2,16 @@
   <NavBar ref="navBarRef" />
   <Preferences ref="preferencesRef" />
   <Alert />
-  <div id="mainpart" class="container mt-5 jn-container">
+  <!-- Standalone tool pages render as a full page instead of the bottom offcanvas -->
+  <div v-if="isStandalonePage" class="container mt-5 jn-container jn-standalone-page">
+    <div class="d-flex align-items-center mb-3">
+      <button type="button" class="btn btn-outline-secondary btn-sm" @click="closeStandalonePage">
+        <i class="bi bi-arrow-left"></i> {{ t('asnprofile.Back') }}
+      </button>
+    </div>
+    <AsnProfile />
+  </div>
+  <div id="mainpart" v-show="!isStandalonePage" class="container mt-5 jn-container">
     <div data-bs-spy="scroll" data-bs-target="#navbar-top" data-bs-root-margin="0px 0px -40%"
       data-bs-smooth-scroll="true" class="rounded-2" tabindex="0">
       <IPCheck ref="IPCheckRef" />
@@ -19,7 +28,7 @@
   <HelpModal ref="helpModalRef" />
   <Additional ref="additionalRef" />
   <Footer />
-  <PWA />
+  <BackToTop />
   <Patch />
 </template>
 
@@ -33,6 +42,7 @@ import WebRTC from './components/WebRtcTest.vue';
 import DNSLeaks from './components/DnsLeaksTest.vue';
 import SpeedTest from './components/SpeedTest.vue';
 import AdvancedTools from './components/Advanced.vue';
+import AsnProfile from './components/advanced-tools/AsnProfile.vue';
 import Additional from './components/Additional.vue';
 import Footer from './components/Footer.vue';
 
@@ -40,13 +50,14 @@ import Footer from './components/Footer.vue';
 import Preferences from './components/widgets/Preferences.vue';
 import QueryIP from './components/widgets/QueryIP.vue';
 import HelpModal from './components/widgets/Help.vue';
-import PWA from './components/widgets/PWA.vue';
+import BackToTop from './components/widgets/BackToTop.vue';
 import Alert from './components/widgets/Toast.vue';
 import InfoMask from './components/widgets/InfoMask.vue';
 import Patch from './components/widgets/Patch.vue';
 
 // Vue
 import { ref, computed, onMounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useMainStore, IP_CARDS_TO_SHOW } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
@@ -60,11 +71,18 @@ const { t } = useI18n();
 
 // Store
 const store = useMainStore();
+const router = useRouter();
 const configs = computed(() => store.configs);
 const userPreferences = computed(() => store.userPreferences);
 const shouldRefreshEveryThing = computed(() => store.shouldRefreshEveryThing);
 const Status = computed(() => store.mountingStatus);
 const openedCard = computed(() => store.currentPath.id);
+const isStandalonePage = computed(() => store.currentPath.path === '/asnprofile');
+
+// 关闭独立页回到首页
+const closeStandalonePage = () => {
+  router.push('/');
+};
 
 // Template 里的 Ref
 const navBarRef = ref(null);

@@ -42,7 +42,7 @@
                     @click="resetNavigatorURL()"></button>
             </div>
             <div class="offcanvas-body pt-0" :class="[isMobile ? ' w-100' : 'jn-canvas-width']" ref="scrollContainer">
-                <router-view></router-view>
+                <router-view v-if="!isStandaloneRoute"></router-view>
             </div>
         </div>
     </div>
@@ -51,7 +51,7 @@
 
 <script setup>
 import { ref, computed, onMounted, reactive } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useMainStore } from '@/store';
 import { Offcanvas } from 'bootstrap';
 import { useI18n } from 'vue-i18n';
@@ -65,6 +65,8 @@ const isMobile = computed(() => store.isMobile);
 
 const scrollContainer = ref(null);
 const router = useRouter();
+const route = useRoute();
+const isStandaloneRoute = computed(() => !!route.meta?.standalone);
 
 const cards = reactive([
     { path: '/pingtest', icon: '⏱️', titleKey: 'pingtest.Title', noteKey: 'advancedtools.PingTestNote', enabled: true },
@@ -76,7 +78,8 @@ const cards = reactive([
     { path: '/macchecker', icon: '🗄️', titleKey: 'macchecker.Title', noteKey: 'advancedtools.MacChecker', enabled: true },
     { path: '/browserinfo', icon: '🖥️', titleKey: 'browserinfo.Title', noteKey: 'advancedtools.BrowserInfo', enabled: true },
     { path: '/securitychecklist', icon: '📋', titleKey: 'securitychecklist.Title', noteKey: 'advancedtools.SecurityChecklist', enabled: true },
-    { path: '/adblocktest', icon: '🛡️', titleKey: 'adblocktest.Title', noteKey: 'advancedtools.AdblockTest', enabled: true }
+    { path: '/adblocktest', icon: '🛡️', titleKey: 'adblocktest.Title', noteKey: 'advancedtools.AdblockTest', enabled: true },
+    { path: '/asnprofile', icon: '🛰️', titleKey: 'asnprofile.Title', noteKey: 'advancedtools.AsnProfile', enabled: true }
 ]);
 
 const isFullScreen = ref(false);

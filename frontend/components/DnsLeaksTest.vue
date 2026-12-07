@@ -20,6 +20,7 @@
             <p class="jn-con-title card-title"><i class="bi bi-heart-pulse-fill"></i> {{ leak.name }}
               <i class="bi" :class="'bi-' + (index + 1) + '-square'"></i>&nbsp;
             </p>
+            <p v-if="leak.provider" class="jn-dns-provider" :title="leak.provider"><i class="bi bi-globe2"></i> {{ leak.provider }}</p>
             <p class="card-text" :class="{
               'text-info': leak.ip === t('dnsleaktest.StatusWait') || leak.ip === t('dnsleaktest.StatusError'),
               'text-success': leak.ip.includes('.') || leak.ip.includes(':'),
@@ -77,6 +78,7 @@ const lang = computed(() => store.lang);
 
 const createDefaultCard = () => ({
   name: t('dnsleaktest.Name'),
+  provider: '',
   country_code: '',
   country: t('dnsleaktest.StatusWait'),
   ip: t('dnsleaktest.StatusWait'),
@@ -84,10 +86,10 @@ const createDefaultCard = () => ({
 });
 
 const leakTest = reactive([
-  { ...createDefaultCard(), id: "ipapi1" },
-  { ...createDefaultCard(), id: "ipapi2" },
-  { ...createDefaultCard(), id: "sfshark1" },
-  { ...createDefaultCard(), id: "sfshark2" },
+  { ...createDefaultCard(), id: "ipapi1", provider: 'ip-api.com' },
+  { ...createDefaultCard(), id: "ipapi2", provider: 'ip-api.com' },
+  { ...createDefaultCard(), id: "sfshark1", provider: 'surfsharkdns.com' },
+  { ...createDefaultCard(), id: "sfshark2", provider: 'surfsharkdns.com' },
 ]);
 
 const isStarted = ref(false);
@@ -242,5 +244,18 @@ defineExpose({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.jn-dns-provider {
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  opacity: 0.65;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jn-dns-provider i {
+  margin-right: 0.25rem;
 }
 </style>

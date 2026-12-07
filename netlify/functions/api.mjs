@@ -9,6 +9,8 @@ import dnsResolver from '../../api/dns-resolver.js';
 import getWhois from '../../api/get-whois.js';
 import macChecker from '../../api/mac-checker.js';
 import googleMap from '../../api/google-map.js';
+import asnProfile from '../../api/asn-profile.js';
+import asnHistory from '../../api/asn-history.js';
 
 // The frontend still uses the historical endpoint names (e.g. /api/ipinfo),
 // while the api/ directory uses versioned file names (ipinfo-io.js).
@@ -45,6 +47,11 @@ const handlers = {
 
     'map': googleMap,
     'google-map': googleMap,
+
+    'asn-profile': asnProfile,
+    'asnprofile': asnProfile,
+    'asn-history': asnHistory,
+    'asnhistory': asnHistory,
 };
 
 function jsonResponse(status, payload) {

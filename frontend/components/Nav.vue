@@ -63,8 +63,8 @@
             {{ t(`nav.${item}`) }}
           </a>
         </div>
-        <a href="https://github.com/dzvision/myip" target="target" class="d-flex align-items-center mt-2">
-          <img src="https://img.shields.io/github/stars/dzvision/myip" />
+        <a href="https://github.com/dzvision/GetMyIPLocation" target="target" class="d-flex align-items-center mt-2">
+          <img src="https://img.shields.io/github/stars/dzvision/GetMyIPLocation" />
         </a>
       </div>
     </div>

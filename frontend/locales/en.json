@@ -31,7 +31,9 @@
       "popupConnectivityNotifications": "Pop-up Connectivity Alerts",
       "popupConnectivityNotificationsTips": "When enabled, the initial check's results are shown as a pop-up alert.",
       "ipDB": "IP Geolocation Database",
-      "ipDBTips": "You can select the default IP geolocation source to use. If the selected source is unavailable, the system will use the subsequent sources in order."
+      "ipDBTips": "You can select the default IP geolocation source to use. If the selected source is unavailable, the system will use the subsequent sources in order.",
+      "installApp": "Install App",
+      "installAppTips": "Install this site as an app on your device. The install option appears here when your browser supports it."
     }
   },
   "securitychecklist": {
@@ -149,7 +151,41 @@
     "Whois": "Search for domain/IP registration information",
     "MacChecker": "Query information of a physical address",
     "BrowserInfo": "Check browser information and fingerprint",
-    "SecurityChecklist": "Guide to securing your digital life"
+    "SecurityChecklist": "Guide to securing your digital life",
+    "AsnProfile": "Look up an AS number: identity, registration, prefixes and routing history"
+  },
+  "asnprofile": {
+    "Title": "ASN Profile",
+    "Back": "Back to home",
+    "Note": "Look up any AS number. Identity and ASN block come from RIPEstat, registration data from RDAP at the authoritative RIR, and announced prefixes plus routing history from RIPEstat. All sources are public and need no API key; a source that fails is simply hidden. For topology and peering details, use the deep-dive links below.",
+    "InputLabel": "Enter an ASN (e.g. AS15169 or 15169):",
+    "Placeholder": "AS15169",
+    "Run": "Query",
+    "invalidAsn": "Please enter a valid ASN (digits only, optional AS prefix)",
+    "fetchError": "Unable to fetch the ASN profile. Please try again.",
+    "Holder": "Holder",
+    "Announced": "Announced",
+    "Yes": "Yes",
+    "No": "No",
+    "Block": "ASN block",
+    "PrefixCount": "Prefixes",
+    "Registration": "Registration",
+    "RIR": "RIR",
+    "Handle": "Handle",
+    "Registered": "Registered",
+    "LastChanged": "Last changed",
+    "Registrant": "Registrant",
+    "Status": "Status",
+    "History": "Routing history",
+    "FirstSeen": "First seen",
+    "LastSeen": "Last seen",
+    "Peers": "RIS peers",
+    "Prefixes": "Announced prefixes",
+    "MoreData": "Need topology, peering and reputation? Open the full profile at:",
+    "MoreDataLink": "Open full ASN profile",
+    "HistoryLoading": "Querying RIPEstat routing history…",
+    "Current": "Current",
+    "NoHistory": "No routing history found for this prefix"
   },
   "macchecker": {
     "Title": "MAC Lookup",
@@ -219,10 +255,13 @@
     "ToggleMaps": "Show/Hide Maps",
     "SourceSelect": "Select IP Geolocation Source",
     "ShowASNInfo": "Show AS Details",
+    "ShowASNHistory": "Show this IP's ASN history",
+    "ShowASNConnectivity": "Open AS topology on BGP.Tools",
     "CopyIP": "Copy IP Address",
     "InfoMask": "Hide IP Information",
     "QueryIP": "Query IP Address",
     "InstallApp": "Install App",
+    "BackToTop": "Back to top",
     "GithubLink": "View Source Code on GitHub",
     "RefreshRuleTests": "Refresh Rule Tests",
     "qualityScoreExplain": "The IP quality score is calculated based on multiple weighted factors, including the type of IP, whether it is a proxy/VPN, and the number of recent attack events detected from this IP. A higher score indicates better IP quality, reducing the likelihood of being blocked by risk control on some websites."
@@ -524,9 +563,9 @@
     }
   },
   "page": {
-    "title": "MyIP - Check My IP Address and Geolocation - Check WebRTC Connection IP - DNS Leak Test - Speed Test - Open Source",
+    "title": "GetMyIPLocation - Check My IP Address and Geolocation - Check WebRTC Connection IP - DNS Leak Test - Speed Test - Open Source",
     "description": "A better and open source IP Toolbox. Easy to check what's your IPs, IP information, check for DNS leaks, examine WebRTC connections, test website availability, lookup DNS record, lookup Whois, and test latency from around the world.",
-    "keywords": "MyIP,IP Tool,My IP,IP check,IP lookup,DNS leak test,WebRTC test,Speed test,DNS lookup,Whois lookup, Ping test, privacy test",
+    "keywords": "GetMyIPLocation,IP Tool,My IP,IP check,IP lookup,DNS leak test,WebRTC test,Speed test,DNS lookup,Whois lookup, Ping test, privacy test",
     "footerLink": "https://github.com/jason5ng32/MyIP",
     "copyRightName": "Originally from ",
     "copyRightLink": "https://ipcheck.ing",

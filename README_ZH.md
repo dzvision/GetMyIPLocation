@@ -1,8 +1,8 @@
-# MyIP - 免 API Key 的自建 IP 工具箱
+# GetMyIPLocation - 免 API Key 的自建 IP 工具箱
 
 [English](README.md) | 简体中文
 
-本仓库是基于 [MyIP](https://github.com/jason5ng32/MyIP) 的自建 fork，界面设计参考了 [Sukka](https://ip.skk.moe)，围绕一个目标重构：**IP 检测与 IP 地理定位不需要任何 API Key。**
+本仓库是基于 [MyIP](https://github.com/jason5ng32/MyIP) 早期版本的自建IP工具箱改造，界面设计参考了 [Sukka](https://ip.skk.moe)，围绕一个目标重构：**IP 检测与 IP 地理定位不需要任何 API Key。**
 
 它保留了原有的一整套工具——IP 卡片、可用性检测、WebRTC 与 DNS 泄露检测、网速与延迟测试、DNS 与 Whois 工具、浏览器指纹等——同时把 IP 数据源换成免 Key 服务，把地理库精简为免 Key 来源，并增加了 Netlify 部署方式。
 
@@ -114,8 +114,8 @@ npm start
 ### Docker
 
 ```bash
-docker build -t myip .
-docker run -d -p 18966:18966 --name myip myip
+docker build -t getmyiplocation .
+docker run -d -p 18966:18966 --name getmyiplocation getmyiplocation
 ```
 
 Dockerfile 会构建前端并在容器内同时启动前后端服务。仓库自带的 `docker-compose.yml` 会直接使用本地 Dockerfile 构建本 fork，无需再改镜像：
@@ -152,8 +152,6 @@ docker compose up -d --build
 | `VITE_CURL_IPV6_DOMAIN` | 空 | CURL API 示例使用的 IPv6 域名 |
 | `VITE_CURL_IPV64_DOMAIN` | 空 | CURL API 示例使用的双栈域名 |
 | `VITE_GOOGLE_ANALYTICS_ID` | 空 | Google Analytics ID，构建时生效 |
-
-旧的需要 Key 的来源模块（`ipinfo-io`、`ipapi-is`、`ip2location-io` 等）仍保留在 `api/` 中，但默认界面不再使用，它们的 API Key 也不再需要。
 
 ## API
 

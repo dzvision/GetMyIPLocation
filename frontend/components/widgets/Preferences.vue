@@ -150,6 +150,19 @@
                 </ul>
             </div>
 
+            <!-- 安装应用 -->
+            <div id="Pref_installApp">
+                <div class="form-label col-12 preferences-title"><i class="bi bi-download"></i> {{
+                    t('nav.preferences.installApp') }}</div>
+                <pwa-install ref="pwaInstallRef" manual-apple="true" manual-chrome="true"
+                    disable-screenshots="true" manifest-url="/manifest.webmanifest"></pwa-install>
+                <button v-if="showInstallButton" type="button" class="btn btn-outline-primary"
+                    @click="openInstallDialog">
+                    <i class="bi bi-download"></i> {{ t('Tooltips.InstallApp') }}
+                </button>
+                <div v-else class="preferences-tip">{{ t('nav.preferences.installAppTips') }}</div>
+            </div>
+
             <div id="offcanvasPlaceholder mb-5" class="jn-placeholder mb-5">
             </div>
 
@@ -159,7 +172,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import '@khmyznikov/pwa-install';
 import { useMainStore } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
@@ -257,9 +271,56 @@ const toggleMaps = () => {
     trackEvent('Nav', 'ToggleClick', 'ShowMap');
 };
 
+// ---- PWA install (moved here from the old floating button) ----
+const pwaInstallRef = ref(null);
+const showInstallButton = ref(false);
+let pwaSyncTimer = null;
+
+const syncInstallAvailability = () => {
+    const pwaInstall = pwaInstallRef.value;
+    if (!pwaInstall) return;
+    showInstallButton.value = !pwaInstall.isUnderStandaloneMode && pwaInstall.isInstallAvailable;
+};
+
+const handleInstallAvailable = () => syncInstallAvailability();
+const handleInstallSuccess = (event) => {
+    if (event?.detail?.message?.includes('success')) {
+        trackEvent('PWA', 'PWAInstalled', 'Success');
+    }
+    showInstallButton.value = false;
+};
+const handleAppInstalled = () => { showInstallButton.value = false; };
+
+const openInstallDialog = () => {
+    const pwaInstall = pwaInstallRef.value;
+    if (!pwaInstall) return;
+    pwaInstall.showDialog(true);
+    trackEvent('SideButtons', 'ToggleClick', 'InstallApp');
+};
+
 onMounted(() => {
     mediaQueryList.addEventListener('change', handleThemeChange);
     handleThemeChange({ matches: mediaQueryList.matches });
+
+    const pwaInstall = pwaInstallRef.value;
+    if (pwaInstall) {
+        pwaInstall.addEventListener('pwa-install-available-event', handleInstallAvailable);
+        pwaInstall.addEventListener('pwa-install-success-event', handleInstallSuccess);
+    }
+    window.addEventListener('appinstalled', handleAppInstalled);
+    syncInstallAvailability();
+    pwaSyncTimer = setTimeout(syncInstallAvailability, 1500);
+});
+
+onBeforeUnmount(() => {
+    mediaQueryList.removeEventListener('change', handleThemeChange);
+    const pwaInstall = pwaInstallRef.value;
+    if (pwaInstall) {
+        pwaInstall.removeEventListener('pwa-install-available-event', handleInstallAvailable);
+        pwaInstall.removeEventListener('pwa-install-success-event', handleInstallSuccess);
+    }
+    window.removeEventListener('appinstalled', handleAppInstalled);
+    clearTimeout(pwaSyncTimer);
 });
 
 defineExpose({

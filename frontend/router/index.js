@@ -13,6 +13,7 @@ const MacChecker = () => import('../components/advanced-tools/MacChecker.vue');
 const BrowserInfo = () => import('../components/advanced-tools/BrowserInfo.vue');
 const Checklist = () => import('../components/advanced-tools/SecurityChecklist.vue');
 const AdblockTest = () => import('../components/advanced-tools/AdblockTest.vue');
+const AsnProfile = () => import('../components/advanced-tools/AsnProfile.vue');
 const EmptyComponent = () => import('../components/advanced-tools/Empty.vue');
 
 const routes = [
@@ -27,6 +28,8 @@ const routes = [
   { path: '/browserinfo', component: BrowserInfo },
   { path: '/securitychecklist', component: Checklist },
   { path: '/adblocktest', component: AdblockTest },
+  // ASN profile is rendered as a standalone page (not the bottom offcanvas).
+  { path: '/asnprofile', component: AsnProfile, meta: { standalone: true } },
 ];
 
 const router = createRouter({
@@ -44,6 +47,18 @@ const setOpenedCard = (currentPath) => {
 
 // 检查是否为需要触发 offcanvas 的路由
 router.afterEach((to, from) => {
+  // Standalone pages (e.g. ASN profile) render in App.vue, never in the offcanvas.
+  if (to.meta.standalone) {
+    const openCanvas = document.getElementById('offcanvasTools');
+    if (openCanvas) {
+      const instance = Offcanvas.getInstance(openCanvas);
+      if (instance) instance.hide();
+    }
+    const store0 = useMainStore();
+    store0.setCurrentPath(to.path, setOpenedCard(to.path));
+    return;
+  }
+
   // 如果 to.path 不匹配 routes，隐藏可能存在的 offcanvas
   if (!routes.find(route => route.path === to.path)) {
     const offcanvasElement = document.getElementById('offcanvasTools');

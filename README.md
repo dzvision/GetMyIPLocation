@@ -1,8 +1,8 @@
-# MyIP - a keyless, self-hosted IP toolbox
+# GetMyIPLocation - a keyless, self-hosted IP toolbox
 
 English | [简体中文](README_ZH.md)
 
-This repository is a self-hosted fork of [MyIP](https://github.com/jason5ng32/MyIP), with its UI design inspired by [Sukka](https://ip.skk.moe), rebuilt around one idea: **IP detection and IP geolocation should work without any API key.**
+This repository is a self-hosted IP toolbox based of an earlier version of [MyIP](https://github.com/jason5ng32/MyIP), with its UI design inspired by [Sukka](https://ip.skk.moe), rebuilt around one idea: **IP detection and IP geolocation should work without any API key.**
 
 The fork keeps the original toolbox - IP cards, availability checks, WebRTC and DNS leak tests, speed and latency tests, DNS and Whois tools, browser fingerprinting and more - replaces the IP data sources with key-free services, trims the geolocation providers to key-free ones, and adds a Netlify deployment.
 
@@ -114,8 +114,8 @@ The frontend listens on port `18966` and proxies `/api` to the backend on port `
 ### Docker
 
 ```bash
-docker build -t myip .
-docker run -d -p 18966:18966 --name myip myip
+docker build -t getmyiplocation .
+docker run -d -p 18966:18966 --name getmyiplocation getmyiplocation
 ```
 
 The Dockerfile builds the frontend and starts both servers in the container. The bundled `docker-compose.yml` builds this fork from the local Dockerfile, so Compose needs no image change:
@@ -152,8 +152,6 @@ All variables are optional for the key-free setup.
 | `VITE_CURL_IPV6_DOMAIN` | empty | IPv6 domain used by the CURL API example |
 | `VITE_CURL_IPV64_DOMAIN` | empty | Dual-stack domain used by the CURL API example |
 | `VITE_GOOGLE_ANALYTICS_ID` | empty | Google Analytics ID, applied at build time |
-
-The legacy key-based provider modules (`ipinfo-io`, `ipapi-is`, `ip2location-io`, etc.) are still present in `api/`, but the default interface no longer uses them. Their API keys are not needed.
 
 ## API
 
