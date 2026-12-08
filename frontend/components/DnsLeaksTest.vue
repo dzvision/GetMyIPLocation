@@ -22,31 +22,31 @@
             </p>
             <p v-if="leak.provider" class="jn-dns-provider" :title="leak.provider"><i class="bi bi-globe2"></i> {{ leak.provider }}</p>
             <p class="card-text" :class="{
-              'text-info': leak.ip === t('dnsleaktest.StatusWait') || leak.ip === t('dnsleaktest.StatusError'),
-              'text-success': leak.ip.includes('.') || leak.ip.includes(':'),
+              'text-info': isPending(leak.ip),
+              'text-success': !isPending(leak.ip),
             }">
               <i class="bi"
-                :class="[leak.ip === t('dnsleaktest.StatusWait') || leak.ip === t('dnsleaktest.StatusError') ? 'bi-hourglass-split' : 'bi-box-arrow-right']"></i>
+                :class="[isPending(leak.ip) ? 'bi-hourglass-split' : 'bi-box-arrow-right']"></i>
               {{ t('dnsleaktest.Endpoint') }}: {{
               leak.ip }}
             </p>
 
             <div class="alert d-flex flex-column" :class="{
-              'alert-info': leak.country === t('dnsleaktest.StatusWait'),
-              'alert-success': leak.country !== t('dnsleaktest.StatusWait'),
+              'alert-info': isPending(leak.country),
+              'alert-success': !isPending(leak.country),
             }" :data-bs-theme="isDarkMode ? 'dark' : ''">
 
               <span class="jn-org">
                 <i class="bi"
-                  :class="[leak.org === t('dnsleaktest.StatusWait') || leak.org === t('dnsleaktest.StatusError') ? 'bi-hourglass-split' : 'bi-geo-alt-fill']"></i>
+                  :class="[isPending(leak.org) ? 'bi-hourglass-split' : 'bi-geo-alt-fill']"></i>
                 {{ t('ipInfos.ISP') }}: <span :title="leak.org">{{ leak.org }}</span>
               </span>
 
               <span class="mt-2">
                 <i class="bi"
-                  :class="[leak.ip === t('dnsleaktest.StatusWait') || leak.ip === t('dnsleaktest.StatusError') ? 'bi-hourglass-split' : 'bi-geo-alt-fill']"></i>
+                  :class="[isPending(leak.ip) ? 'bi-hourglass-split' : 'bi-geo-alt-fill']"></i>
                 {{ t('ipInfos.Country') }}: <span
-                  :class="[ leak.country !== t('dnsleaktest.StatusWait') ? 'fw-bold':'']">{{ leak.country
+                  :class="[ !isPending(leak.country) ? 'fw-bold':'']">{{ leak.country
                   }}&nbsp;</span>
                 <span v-show="leak.country_code" :class="'jn-fl fi fi-' + leak.country_code.toLowerCase()"></span>
               </span>
@@ -64,8 +64,12 @@ import { ref, computed, onMounted, reactive } from 'vue';
 import { useMainStore } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
-import countryLookup from 'country-code-lookup';
 import getCountryName from '@/utils/country-name.js';
+import {
+  PROVIDERS,
+  createDnsLeakRunner,
+  pickRandomProviders,
+} from '@/utils/dnsleaks';
 
 
 const { t } = useI18n();
@@ -76,6 +80,8 @@ const isMobile = computed(() => store.isMobile);
 const lang = computed(() => store.lang);
 
 
+const SLOT_COUNT = 4;
+
 const createDefaultCard = () => ({
   name: t('dnsleaktest.Name'),
   provider: '',
@@ -85,145 +91,123 @@ const createDefaultCard = () => ({
   org: t('dnsleaktest.StatusWait'),
 });
 
-const leakTest = reactive([
-  { ...createDefaultCard(), id: "ipapi1", provider: 'ip-api.com' },
-  { ...createDefaultCard(), id: "ipapi2", provider: 'ip-api.com' },
-  { ...createDefaultCard(), id: "sfshark1", provider: 'surfsharkdns.com' },
-  { ...createDefaultCard(), id: "sfshark2", provider: 'surfsharkdns.com' },
-]);
+// 4 cards; the actual provider (and its display name) follows whichever
+// source in the fallback chain answers first.
+const leakTest = reactive(
+  Array.from({ length: SLOT_COUNT }, () => ({ ...createDefaultCard(), id: '' })),
+);
 
 const isStarted = ref(false);
+let runId = 0;
 
-// 生成 32 位随机字符串
-const generate32DigitString = () => {
-  const unixTime = Date.now().toString();
-  const fixedString = "jason5ng32";
-  const randomString = Math.random().toString(36).substring(2, 11);
+// Awaiting / testing / error placeholders are not real values — style them
+// as pending rather than successful results.
+const isPending = (value) => (
+  value === t('dnsleaktest.StatusWait')
+  || value === t('dnsleaktest.StatusTesting')
+  || value === t('dnsleaktest.StatusError')
+);
 
-  return unixTime + fixedString + randomString;
-};
-
-// 生成 14 位随机字符串
-const generate14DigitString = () => {
-  const fixedString = "jn32";
-  const randomString = Math.random().toString(36).substring(2, 11);
-
-  return fixedString + randomString;
-};
-
-// DNS 泄露测试 1
-const fetchLeakTestIpApiCom = (index) => {
-  return new Promise((resolve, reject) => {
-    const urlString = generate32DigitString();
-    const url = `https://${urlString}.edns.ip-api.com/json`;
-
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        if (data.dns && "geo" in data.dns && "ip" in data.dns) {
-          const geoSplit = data.dns.geo.split(" - ");
-          leakTest[index].country_code = countryLookup.byCountry(geoSplit[0]).iso2;
-          leakTest[index].country = getCountryName(leakTest[index].country_code, lang.value);
-          leakTest[index].org = geoSplit[1] || '';
-          leakTest[index].ip = data.dns.ip;
-          resolve();
-        } else {
-          console.error("Unexpected data structure:", data);
-          reject(new Error("Unexpected data structure"));
-        }
-      })
-      .catch((error) => {
-        console.error("Error fetching leak test data:", error);
-        leakTest[index].country = t('dnsleaktest.StatusError');
-        leakTest[index].ip = t('dnsleaktest.StatusError');
-        leakTest[index].country_code = '';
-        leakTest[index].org = '';
-        reject(error);
-      });
-  });
-};
-
-// DNS 泄露测试 2
-const fetchLeakTestSfSharkCom = (index, key) => {
-  return new Promise((resolve, reject) => {
-    const urlString = generate14DigitString();
-    const url = `https://${urlString}.ipv4.surfsharkdns.com`;
-
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        const getKey = Object.keys(data)[key];
-        const keyEntry = data[getKey];
-
-        if (keyEntry && keyEntry.CountryCode && keyEntry.IP) {
-          leakTest[index].country_code = keyEntry.CountryCode;
-          leakTest[index].country = getCountryName(keyEntry.CountryCode, lang.value);
-          leakTest[index].org = keyEntry.ISP || '';
-          leakTest[index].ip = keyEntry.IP;
-          resolve();
-        } else {
-          console.error("Unexpected data structure:", data);
-          reject(new Error("Unexpected data structure"));
-        }
-      })
-      .catch((error) => {
-        console.error("Error fetching leak test data:", error);
-        leakTest[index].ip = t('dnsleaktest.StatusError');
-        leakTest[index].country = t('dnsleaktest.StatusError');
-        leakTest[index].country_code = '';
-        leakTest[index].org = '';
-        reject(error);
-      });
-  });
-};
-
-// 检查所有 DNS 泄露测试
-const checkAllDNSLeakTest = async (isRefresh) => {
-  isStarted.value = true;
-  if (isRefresh) {
-    trackEvent('Section', 'RefreshClick', 'DNSLeakTest');
-    leakTest.forEach((server) => {
-      server.geo = t('dnsleaktest.StatusWait');
-      server.ip = t('dnsleaktest.StatusWait');
-      server.country = t('dnsleaktest.StatusWait');
-      server.country_code = '';
-      server.org = t('dnsleaktest.StatusWait');
-    });
+// Some providers echo region data (geo = { country_code, org }); others only
+// return an IP. For the latter, resolve country/network via ipwho.is — a
+// keyless, CORS-enabled source — so every card shows location info.
+const lookupGeo = async (ip) => {
+  try {
+    const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data.success || !data.country_code) return null;
+    return {
+      country_code: data.country_code,
+      org: data.connection?.isp || data.connection?.org || '',
+    };
+  } catch (error) {
+    console.error('Error fetching geo from ipwho.is:', error);
+    return null;
   }
+};
 
-  // 设置延迟请求函数
-  const delayedFetch = (fetchFunction, index, key, delay) => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        fetchFunction(index, key).then(resolve).catch(resolve);  // 无论成功或失败都会解决
-      }, delay);
-    });
-  };
+// Apply a geo object to a card, localising the country name.
+const applyGeo = (index, geo) => {
+  if (!geo?.country_code) {
+    leakTest[index].country = t('dnsleaktest.StatusError');
+    leakTest[index].country_code = '';
+    leakTest[index].org = t('dnsleaktest.StatusError');
+    return;
+  }
+  leakTest[index].country_code = geo.country_code;
+  leakTest[index].country = getCountryName(geo.country_code, lang.value);
+  leakTest[index].org = geo.org || '';
+};
 
-  // 批量请求
-  const promises = [
-    delayedFetch(fetchLeakTestIpApiCom, 0, null, 100),
-    delayedFetch(fetchLeakTestIpApiCom, 1, null, 1000),
-    delayedFetch(fetchLeakTestSfSharkCom, 2, 0, 100),
-    delayedFetch(fetchLeakTestSfSharkCom, 3, 0, 1000)
-  ];
+const markLeakCardError = (index) => {
+  leakTest[index].ip = t('dnsleaktest.StatusError');
+  leakTest[index].country = t('dnsleaktest.StatusError');
+  leakTest[index].country_code = '';
+  leakTest[index].org = t('dnsleaktest.StatusError');
+};
 
-  // 最长等待 6 秒
+// Run one card through its fallback chain: try providers until one answers.
+// Use the provider's own geo when present; otherwise resolve it via ipwho.is.
+const runCard = async (index, run, currentRun) => {
+  if (currentRun !== runId) return;
+  try {
+    const result = await run(index);
+    if (currentRun !== runId) return;
+
+    leakTest[index].id = result.id;
+    leakTest[index].provider = result.name;
+    leakTest[index].ip = result.ip;
+
+    // Provider echoed region data — display it directly.
+    if (result.geo) {
+      applyGeo(index, result.geo);
+      return;
+    }
+    // IP-only provider — resolve country/network with a keyless lookup.
+    const geo = await lookupGeo(result.ip);
+    if (currentRun !== runId) return;
+    applyGeo(index, geo);
+  } catch (error) {
+    if (currentRun !== runId) return;
+    console.error(`Error fetching leak test data for card ${index}:`, error);
+    markLeakCardError(index);
+  }
+};
+
+// Check all DNS leak tests. Main providers are randomly picked each run,
+// with the full 8-source list feeding every fallback chain.
+const checkAllDNSLeakTest = async (isRefresh) => {
+  const currentRun = ++runId;
+  isStarted.value = true;
+  if (isRefresh) trackEvent('Section', 'RefreshClick', 'DNSLeakTest');
+
+  const { active, all } = pickRandomProviders(PROVIDERS, SLOT_COUNT);
+  const run = createDnsLeakRunner(all, SLOT_COUNT);
+
+  // Reset cards to testing state. On refresh this drops any fallback result
+  // so the new run's sources are visible.
+  leakTest.forEach((server, index) => {
+    server.id = active[index]?.id || '';
+    server.provider = active[index]?.name || '';
+    server.ip = t('dnsleaktest.StatusTesting');
+    server.country = t('dnsleaktest.StatusTesting');
+    server.country_code = '';
+    server.org = t('dnsleaktest.StatusTesting');
+  });
+
+  const delayedRun = (index, delay) => new Promise((resolve) => {
+    setTimeout(() => {
+      runCard(index, run, currentRun).then(resolve, resolve);
+    }, delay);
+  });
+
+  const promises = active.map((_, index) => delayedRun(index, index * 200));
   const allSettledPromise = Promise.allSettled(promises);
   const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 6000));
 
-  // 等待所有请求完成或超时
   return Promise.race([allSettledPromise, timeoutPromise]).then(() => {
+    if (currentRun !== runId) return;
     store.setLoadingStatus('dnsleaktest', true);
   });
 };

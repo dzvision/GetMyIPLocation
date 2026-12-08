@@ -1,7 +1,7 @@
 {
   "nav": {
     "id": "nav",
-    "Title": "IPCheck.ing",
+    "Title": "GetMyIPLocation",
     "Navigation": "Navigation",
     "IPInfo": "IP Infos",
     "Connectivity": "Connectivity",
@@ -286,6 +286,11 @@
     "SelectSource": "Select IP Geolocation Source",
     "type": "Type",
     "isProxy": "Proxy",
+    "anonymity": {
+      "label": "Anonymizer",
+      "detected": "Detected",
+      "none": "Not detected"
+    },
     "qualityScore": "IP Quality",
     "qualityScoreUnknown": "Score Unknown",
     "ASNInfo": {
@@ -369,6 +374,7 @@
     "Endpoint": "DNS Endpoint",
     "EndpointCountry": "Endpoint Region",
     "StatusWait": "Awaiting Test",
+    "StatusTesting": "Testing...",
     "StatusError": "Test Error"
   },
   "speedtest": {

@@ -74,8 +74,8 @@ export default defineConfig({
         ]
       },
       manifest: {
-        name: 'MyIP',
-        short_name: 'MyIP',
+        name: 'GetMyIPLocation',
+        short_name: 'GetMyIP',
         theme_color: '#f8f9fa',
         orientation: "portrait",
         id: 'com.jasonng.myip',

@@ -16,6 +16,10 @@
 - **只保留免 Key 地理库**：地理库选项精简为 IP-API.com（默认）和 IP.sb（兜底），旧偏好中指向需要 Key 的来源会自动迁移到 IP-API.com。
 - **Netlify 部署**：`netlify.toml` 与 `netlify/functions/api.mjs` 把原有的 serverless 风格处理器适配到单个 Netlify Function，并提供旧接口名兼容、当前域名自动加入白名单、SPA 回退。
 - **IP 卡片更健壮**：没有 ASN 时也会显示国家与地区，单个来源失败不会影响其他卡片。
+- **品牌重塑为 GetMyIPLocation**：启用全新的地球+定位针图标与站点名称，所有品牌资源重新生成。
+- **DNS 泄露检测升级为 8 个来源**：四张卡各自随机选择主源，失败时沿共享 fallback 链自动切换，卡片显示实际响应的来源；来源自带地区信息时直接使用，仅返回 IP 的走 ipwho.is 补查。
+- **匿名网络与线路类型徽章**：IPv4 主卡读取 ip-api 的 proxy / hosting / mobile，显示「检测到 / 未检测到」以及「数据中心 / 无线网络」徽章。
+- **ASN 档案工具**：基于 RIPEstat 与 RDAP 的免 Key ASN 查询，IP 卡片上另有 ASN 历史。
 
 ## IP 来源
 
@@ -41,12 +45,13 @@ HTTPS IPv4 回显接口按以下顺序尝试：`ipv4.icanhazip.com`、`api.ip.sb
 
 ## 功能
 
-- 多张 IP 卡片，可单独刷新
+- 多张 IP 卡片，可单独刷新；IPv4 卡显示匿名网络与线路类型徽章
 - 常用服务可用性检测
-- WebRTC 泄露与 DNS 泄露检测
+- WebRTC 泄露检测；DNS 泄露检测支持 8 个免 Key 来源（随机主源、自动 fallback、地区优先用来源自带数据，仅 IP 时走 ipwho.is）
 - 广告与跟踪屏蔽检测，完全在浏览器内运行
 - 网速测试、全球延迟测试、MTR 测试
 - 代理规则测试、DNS 解析器、封锁测试
+- ASN 档案查询（RIPEstat + RDAP）与 IP 卡片上的 ASN 历史
 - Whois 查询、MAC 地址查询、浏览器指纹
 - 网络安全检查清单、独立的 IP 查询小工具
 - 暗黑模式、简约模式、PWA、键盘快捷键
@@ -59,6 +64,7 @@ api/                          serverless 风格的 API 处理器 (req, res)
 backend-server.js             Node.js 与 Docker 部署使用的 Express 服务
 frontend/                     Vue 3 + Vite 应用
 frontend/utils/getips/        免 Key 的 IP 检测来源
+frontend/utils/dnsleaks/      8 个 DNS 泄露检测来源与 fallback 调度器
 common/                       公共工具（仅 Node.js）
 netlify/functions/api.mjs     Netlify Function 适配器
 netlify.toml                  构建、重定向与 SPA 回退配置
@@ -155,7 +161,7 @@ docker compose up -d --build
 
 ## API
 
-Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/api/ipapicom`、`/api/ipsb`、`/api/configs`、`/api/cfradar`、`/api/dnsresolver`、`/api/whois`、`/api/macchecker` 和 `/api/map`。
+Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/api/ipapicom`、`/api/ipsb`、`/api/configs`、`/api/cfradar`、`/api/dnsresolver`、`/api/asn-profile`、`/api/asn-history`、`/api/whois`、`/api/macchecker` 和 `/api/map`。
 
 ## 已知限制
 
@@ -173,6 +179,6 @@ Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/
 
 本仓库始于 2024-04-11，是上游 main 分支 `fc53b936` 的快照——这是当天的主干最新提交，约 5 天后上游才发布第一个 release tag `v3.6`（当时 `package.json` 版本仍为 `3.0.0`）。
 
-本 fork 的改动——免 Key 数据源、地理库精简、Netlify Function 适配及后续重构——主要由 AI 辅助完成，可参见提交历史。
+本 fork 的改动——免 Key 数据源、地理库精简、Netlify Function 适配、8 源 DNS 泄露检测、匿名网络徽章、ASN 档案工具、GetMyIPLocation 品牌重塑及后续重构——主要由 AI 辅助完成，可参见提交历史。
 
 本 fork 以 MIT 许可证发布，详见 [LICENSE](LICENSE)。

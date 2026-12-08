@@ -42,7 +42,7 @@ export default (req, res) => {
 };
 
 function modifyJsonForIPAPI(json) {
-    const { query, country, countryCode, regionName, city, lat, lon, isp, as } = json;
+    const { query, country, countryCode, regionName, city, lat, lon, isp, as, proxy, hosting, mobile } = json;
     const asn = as ? as.split(" ")[0] : '';
 
     return {
@@ -55,6 +55,11 @@ function modifyJsonForIPAPI(json) {
         latitude: lat,
         longitude: lon,
         asn,
-        org: isp
+        org: isp,
+        // fields=66842623 已包含这三位，免费版同一次响应就带匿名/线路判定。
+        // 透传给 IPv4 主卡，用来显示「匿名网络」与「类型」。
+        proxy: proxy === true,
+        hosting: hosting === true,
+        mobile: mobile === true
     };
 }

@@ -61,6 +61,28 @@
               </span>
             </div>
 
+            <!-- 匿名网络 / 线路类型：仅左侧 IPv4 主卡，数据来自 ip-api 自带的 proxy / hosting / mobile -->
+            <div v-if="mainIdx === 0 && ipDataCards[mainIdx].anonymityCode" class="jn-field">
+              <span class="jn-field-k">{{ t('ipInfos.anonymity.label') }}</span>
+              <span class="jn-field-v">
+                <span class="jn-anon-badge"
+                  :class="ipDataCards[mainIdx].anonymityCode === 'detected' ? 'jn-anon-yes' : 'jn-anon-no'">
+                  <i class="bi"
+                    :class="ipDataCards[mainIdx].anonymityCode === 'detected' ? 'bi-exclamation-circle-fill' : 'bi-check-circle-fill'"></i>
+                  {{ t('ipInfos.anonymity.' + (ipDataCards[mainIdx].anonymityCode === 'detected' ? 'detected' : 'none')) }}
+                </span>
+              </span>
+            </div>
+            <div v-if="mainIdx === 0 && ipDataCards[mainIdx].ipTypeCode" class="jn-field">
+              <span class="jn-field-k">{{ t('ipInfos.type') }}</span>
+              <span class="jn-field-v">
+                <span class="jn-anon-badge jn-anon-type">
+                  <i class="bi bi-hdd-rack"></i>
+                  {{ t('ipInfos.advancedData.type.' + (ipDataCards[mainIdx].ipTypeCode === 'hosting' ? 'Hosting' : 'Wireless')) }}
+                </span>
+              </span>
+            </div>
+
             <!-- ASN 面板：ⓘ 免 Key 概览 / 📁 RIPEstat 历史 -->
             <div v-if="asnPanel[mainIdx] && asnPanelData[mainIdx]" class="jn-asn-panel">
               <div v-if="asnPanel[mainIdx] === 'info'" class="jn-asn-panel-body">
@@ -189,6 +211,9 @@ const createDefaultCard = () => ({
   asnlink: "",
   mapUrl: '/res/defaultMap.webp',
   mapUrl_dark: '/res/defaultMap_dark.webp',
+  // 仅 IPv4 主卡（ip-api）填充；clearCardData 会一并重置
+  anonymityCode: null,
+  ipTypeCode: null,
 });
 
 // IP 数据卡片
@@ -319,7 +344,7 @@ let ipDataCache = new Map();
 
 // 公共获取 IP 地址方法
 const fetchIP = async (cardID, getFromSource) => {
-  const { ip, source, geo } = await getFromSource(configs.value.originalSite, lang.value);
+  const { ip, source, geo, extended } = await getFromSource(configs.value.originalSite, lang.value);
   let fetchingStatus = false;
   if (ip !== null) {
     ipDataCards[cardID].ip = ip;
@@ -329,6 +354,10 @@ const fetchIP = async (cardID, getFromSource) => {
       Object.assign(ipDataCards[cardID], geo);
     } else {
       await fetchIPDetails(cardID, ip);
+    }
+    // ip-api 的匿名网络 / 线路类型判定，只有该源会带上 extended
+    if (extended) {
+      Object.assign(ipDataCards[cardID], extended);
     }
   } else if (cardID === 5) {
     ipDataCards[cardID].ip = t('ipInfos.IPv6Error');
@@ -611,6 +640,21 @@ defineExpose({
   flex: 0 0 52px;
 }
 .jn-field-v { word-break: break-word; }
+
+/* 匿名网络 / 线路类型徽章（仅 IPv4 主卡），配色沿用来源标签的胶囊风格 */
+.jn-anon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jn-anon-yes { color: #c2410c; background: rgba(217, 119, 6, .16); }
+.jn-anon-no { color: #1a8f3c; background: rgba(26, 143, 60, .12); }
+.jn-anon-type { color: #3b5bdb; background: rgba(59, 91, 219, .10); }
 
 /* 右栏来源 */
 .jn-ip-source + .jn-ip-source {

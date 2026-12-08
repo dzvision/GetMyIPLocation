@@ -34,10 +34,20 @@ const getIPFromIPApi = async (originalSite, lang = 'en') => {
             asn: data.asn
         }, mapLang);
 
+        // 与 MyIP-main 本地实现一致：proxy → 匿名网络，hosting/mobile → 线路类型。
+        // 用与语言无关的 code 承载，文案在组件里本地化；没有判定就不显示对应行。
+        const anonymityCode = typeof data.proxy === 'boolean'
+            ? (data.proxy ? 'detected' : 'none')
+            : null;
+        const ipTypeCode = data.hosting === true ? 'hosting'
+            : data.mobile === true ? 'wireless'
+                : null;
+
         return {
             ip: isIPv4(data.ip) ? data.ip : ip,
             source,
-            geo
+            geo,
+            extended: { anonymityCode, ipTypeCode }
         };
     } catch (error) {
         console.error('Error fetching IP details from ip-api:', error);

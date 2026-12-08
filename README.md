@@ -2,7 +2,7 @@
 
 English | [简体中文](README_ZH.md)
 
-This repository is a self-hosted IP toolbox based of an earlier version of [MyIP](https://github.com/jason5ng32/MyIP), with its UI design inspired by [Sukka](https://ip.skk.moe), rebuilt around one idea: **IP detection and IP geolocation should work without any API key.**
+This repository is a self-hosted IP toolbox based on an earlier version of [MyIP](https://github.com/jason5ng32/MyIP), with its UI design inspired by [Sukka](https://ip.skk.moe), rebuilt around one idea: **IP detection and IP geolocation should work without any API key.**
 
 The fork keeps the original toolbox - IP cards, availability checks, WebRTC and DNS leak tests, speed and latency tests, DNS and Whois tools, browser fingerprinting and more - replaces the IP data sources with key-free services, trims the geolocation providers to key-free ones, and adds a Netlify deployment.
 
@@ -16,6 +16,10 @@ The fork keeps the original toolbox - IP cards, availability checks, WebRTC and 
 - **Key-free geolocation only.** The geolocation preference is reduced to IP-API.com (default) and IP.sb (fallback). Preferences that still point to key-based providers are migrated to IP-API.com automatically.
 - **Netlify deployment.** `netlify.toml` and `netlify/functions/api.mjs` adapt the existing serverless-style handlers to a single Netlify Function, with backward-compatible endpoint aliases, host allow-list injection and SPA fallback.
 - **More resilient IP cards.** Cards now show country and region even when no ASN is available, and a failing source no longer affects the other cards.
+- **Rebranded to GetMyIPLocation.** New globe-and-pin icon and site name, with all branding assets regenerated.
+- **DNS leak test with 8 providers.** Four cards each pick a random primary source; a shared fallback chain retries with the others, and the card shows the provider that actually responded. Providers that return region data use it directly, while IP-only results are enriched through ipwho.is.
+- **Anonymity and line-type badges.** The IPv4 card reads ip-api's proxy/hosting/mobile flags to show a Detected / Not detected badge and, when applicable, a Datacenter / Wireless type badge.
+- **ASN Profile tool.** Keyless ASN lookup through RIPEstat and RDAP, plus ASN history on the IP cards.
 
 ## IP sources
 
@@ -41,12 +45,13 @@ Cards 0, 1 and 4 (ip-api, ipwho.is, Vore.top) already carry their own geolocatio
 
 ## Features
 
-- Multiple IP cards with individual refresh
+- Multiple IP cards with individual refresh; the IPv4 card shows anonymity and line-type badges
 - Availability check of popular services
-- WebRTC leak and DNS leak detection
+- WebRTC leak detection, and DNS leak detection with 8 keyless providers (random primary source, automatic fallback, region from the provider or ipwho.is)
 - Ad and tracker blocking test that runs entirely in the browser
 - Speed test, global latency test and MTR test
 - Proxy rule test, DNS resolver and censorship check
+- ASN profile lookup (RIPEstat + RDAP) and ASN history on IP cards
 - Whois search, MAC address lookup and browser fingerprinting
 - Security checklist and a standalone IP query widget
 - Dark mode, minimalist mode, PWA support and keyboard shortcuts
@@ -59,6 +64,7 @@ api/                          Serverless-style API handlers (req, res)
 backend-server.js             Express server for Node.js and Docker deployments
 frontend/                     Vue 3 + Vite application
 frontend/utils/getips/        Key-free IP detection sources
+frontend/utils/dnsleaks/      8 DNS leak providers and the fallback runner
 common/                       Shared helpers (Node.js only)
 netlify/functions/api.mjs     Netlify Function adapter
 netlify.toml                  Build settings, redirects and SPA fallback
@@ -155,7 +161,7 @@ All variables are optional for the key-free setup.
 
 ## API
 
-The Node.js backend and the Netlify Function expose the endpoints used by the frontend, for example `/api/ipapicom`, `/api/ipsb`, `/api/configs`, `/api/cfradar`, `/api/dnsresolver`, `/api/whois`, `/api/macchecker` and `/api/map`.
+The Node.js backend and the Netlify Function expose the endpoints used by the frontend, for example `/api/ipapicom`, `/api/ipsb`, `/api/configs`, `/api/cfradar`, `/api/dnsresolver`, `/api/asn-profile`, `/api/asn-history`, `/api/whois`, `/api/macchecker` and `/api/map`.
 
 ## Notes and limitations
 
@@ -173,6 +179,6 @@ The UI design also draws inspiration from [Sukka](https://ip.skk.moe)'s IP looku
 
 This repository began on 2024-04-11 as a snapshot of the upstream main branch at commit `fc53b936`, the main tip on that day and about five days before the first release tag `v3.6` (the `package.json` version was still `3.0.0`).
 
-The changes in this fork - key-free sources, geolocation provider trimming, the Netlify function adapter and the later refactoring - were largely developed with AI assistance, as reflected in the commit history.
+The changes in this fork - key-free sources, geolocation provider trimming, the Netlify function adapter, the 8-provider DNS leak test, the anonymity badges, the ASN profile tool, the GetMyIPLocation rebrand and the later refactoring - were largely developed with AI assistance, as reflected in the commit history.
 
 This fork is distributed under the MIT License. See [LICENSE](LICENSE).

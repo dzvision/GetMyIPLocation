@@ -3,10 +3,9 @@
   <header class="jn-navbar-top jn-capsule-header">
     <nav id="navbar-top" class="jn-capsule" :class="{ 'jn-capsule-dark': isDarkMode }">
       <!-- 品牌 -->
-      <a class="jn-capsule-brand" href="#" @click="handleLogoClick" :class="{ 'text-white': isDarkMode }">
+      <a class="jn-capsule-brand" href="#" @click="handleLogoClick" :class="{ 'text-white': isDarkMode }" aria-label="GetMyIPLocation">
         <brandIcon />
-        <span class="fw-bold">My</span>
-        <span class="fw-lighter">IP</span>
+        <span class="jn-capsule-brand-name">Get<span class="fw-lighter">MyIPLocation</span></span>
       </a>
 
       <!-- 桌面菜单 -->
@@ -174,13 +173,14 @@ defineExpose({ OpenPreferences });
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 15px;
+  font-size: 14px;
   white-space: nowrap;
   text-decoration: none;
   color: #1d2023;
   padding: 4px 10px 4px 4px;
 }
-.jn-capsule-brand :deep(svg) { width: 20px; height: 20px; }
+.jn-capsule-brand :deep(svg) { width: 20px; height: 20px; flex: none; }
+.jn-capsule-brand-name { font-weight: 600; letter-spacing: -.2px; }
 .jn-capsule-dark .jn-capsule-brand { color: #f2f3f4; }
 
 .jn-capsule-links {

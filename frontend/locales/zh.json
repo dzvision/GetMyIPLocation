@@ -1,7 +1,7 @@
 {
   "nav": {
     "id": "nav",
-    "Title": "IPCheck.ing",
+    "Title": "GetMyIPLocation",
     "Navigation": "导航",
     "IPInfo": "IP 信息",
     "Connectivity": "网络连通性",
@@ -286,6 +286,11 @@
     "SelectSource": "选择 IP 归属地数据来源",
     "type": "类型",
     "isProxy": "代理",
+    "anonymity": {
+      "label": "匿名网络",
+      "detected": "检测到",
+      "none": "未检测到"
+    },
     "qualityScore": "IP 质量分",
     "qualityScoreUnknown": "未知分数",
     "ASNInfo": {
@@ -369,6 +374,7 @@
     "Endpoint": "DNS 出口",
     "EndpointCountry": "出口地区",
     "StatusWait": "待检测",
+    "StatusTesting": "检测中...",
     "StatusError": "测试出错"
   },
   "speedtest": {
