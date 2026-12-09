@@ -14,6 +14,7 @@ const BrowserInfo = () => import('../components/advanced-tools/BrowserInfo.vue')
 const Checklist = () => import('../components/advanced-tools/SecurityChecklist.vue');
 const AdblockTest = () => import('../components/advanced-tools/AdblockTest.vue');
 const AsnProfile = () => import('../components/advanced-tools/AsnProfile.vue');
+const IpInsight = () => import('../components/advanced-tools/IpInsight.vue');
 const EmptyComponent = () => import('../components/advanced-tools/Empty.vue');
 
 const routes = [
@@ -28,8 +29,9 @@ const routes = [
   { path: '/browserinfo', component: BrowserInfo },
   { path: '/securitychecklist', component: Checklist },
   { path: '/adblocktest', component: AdblockTest },
-  // ASN profile is rendered as a standalone page (not the bottom offcanvas).
+  // ASN profile and IP insight are standalone pages (not the bottom offcanvas).
   { path: '/asnprofile', component: AsnProfile, meta: { standalone: true } },
+  { path: '/ipinsight', component: IpInsight, meta: { standalone: true } },
 ];
 
 const router = createRouter({

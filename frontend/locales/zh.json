@@ -152,7 +152,25 @@
     "MacChecker": "查询物理地址的归属信息",
     "BrowserInfo": "检阅浏览器信息和指纹",
     "SecurityChecklist": "全面的数字生活安全检查清单",
-    "AsnProfile": "查询 AS 号：身份、注册信息、前缀与路由历史"
+    "AsnProfile": "查询 AS 号：身份、注册信息、前缀与路由历史",
+    "IpInsight": "用一个 IP 对比 9 个免 Key 地理位置数据源"
+  },
+  "ipinsight": {
+    "Title": "IP 洞察",
+    "Note": "输入任意 IPv4 或 IPv6 地址，并行查询 9 个公开免 Key 的地理位置数据源并横向对比结果。无需 API Key，也无需下载本地数据库。",
+    "InputLabel": "输入 IP 地址：",
+    "Placeholder": "8.8.8.8",
+    "Run": "查询",
+    "invalidIp": "请输入有效的 IP 地址",
+    "fetchError": "无法获取 IP 洞察结果，请稍后重试。",
+    "Provider": "数据源",
+    "Country": "国家 / 地区",
+    "Region": "州 / 省",
+    "City": "城市",
+    "ASOrg": "AS 组织",
+    "Failed": "查询失败",
+    "SourceNote": "结果来自 9 个免 Key 数据源，徽章显示成功响应的数量。",
+    "Disclaimer": "不同数据源对地理位置与网络归属的判断可能不一致，结果仅供参考。"
   },
   "asnprofile": {
     "Title": "ASN 档案查询",
@@ -248,6 +266,7 @@
   },
   "Tooltips": {
     "RefreshIPCard": "刷新 IP 信息",
+    "SearchInIPInsight": "在 IP 洞察中查询此 IP",
     "RefreshConnectivityTests": "刷新连通性测试",
     "RefreshWebRTC": "刷新 WebRTC 测试",
     "RefreshDNSLeakTest": "刷新 DNS 泄漏测试",

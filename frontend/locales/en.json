@@ -152,7 +152,25 @@
     "MacChecker": "Query information of a physical address",
     "BrowserInfo": "Check browser information and fingerprint",
     "SecurityChecklist": "Guide to securing your digital life",
-    "AsnProfile": "Look up an AS number: identity, registration, prefixes and routing history"
+    "AsnProfile": "Look up an AS number: identity, registration, prefixes and routing history",
+    "IpInsight": "Compare one IP across 9 keyless geolocation sources"
+  },
+  "ipinsight": {
+    "Title": "IP Insight",
+    "Note": "Look up any IPv4 or IPv6 address across 9 public, key-free geolocation sources and compare their results side by side. No API key and no local database are needed.",
+    "InputLabel": "Enter an IP address:",
+    "Placeholder": "8.8.8.8",
+    "Run": "Query",
+    "invalidIp": "Please enter a valid IP address",
+    "fetchError": "Unable to fetch IP insight. Please try again.",
+    "Provider": "Provider",
+    "Country": "Country",
+    "Region": "Region",
+    "City": "City",
+    "ASOrg": "AS Org",
+    "Failed": "Lookup failed",
+    "SourceNote": "Results from 9 keyless sources; the badge shows how many responded.",
+    "Disclaimer": "Different providers may disagree on location and network ownership. Data is for reference only."
   },
   "asnprofile": {
     "Title": "ASN Profile",
@@ -248,6 +266,7 @@
   },
   "Tooltips": {
     "RefreshIPCard": "Refresh IP Card",
+    "SearchInIPInsight": "Look up this IP in IP Insight",
     "RefreshConnectivityTests": "Refresh Connectivity Tests",
     "RefreshWebRTC": "Refresh WebRTC Test",
     "RefreshDNSLeakTest": "Refresh DNS Leak Test",

@@ -79,7 +79,8 @@ const cards = reactive([
     { path: '/browserinfo', icon: '🖥️', titleKey: 'browserinfo.Title', noteKey: 'advancedtools.BrowserInfo', enabled: true },
     { path: '/securitychecklist', icon: '📋', titleKey: 'securitychecklist.Title', noteKey: 'advancedtools.SecurityChecklist', enabled: true },
     { path: '/adblocktest', icon: '🛡️', titleKey: 'adblocktest.Title', noteKey: 'advancedtools.AdblockTest', enabled: true },
-    { path: '/asnprofile', icon: '🛰️', titleKey: 'asnprofile.Title', noteKey: 'advancedtools.AsnProfile', enabled: true }
+    { path: '/asnprofile', icon: '🛰️', titleKey: 'asnprofile.Title', noteKey: 'advancedtools.AsnProfile', enabled: true },
+    { path: '/ipinsight', icon: '🔎', titleKey: 'ipinsight.Title', noteKey: 'advancedtools.IpInsight', enabled: true }
 ]);
 
 const isFullScreen = ref(false);

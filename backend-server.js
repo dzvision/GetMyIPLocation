@@ -16,6 +16,7 @@ import ip2locationHandler from './api/ip2location-io.js';
 import ipsbHandler from './api/ip-sb.js';
 import asnProfileHandler from './api/asn-profile.js';
 import asnHistoryHandler from './api/asn-history.js';
+import ipInsightHandler from './api/ip-insight.js';
 // Others
 import cfHander from './api/cf-radar.js';
 import dnsResolver from './api/dns-resolver.js';
@@ -143,6 +144,7 @@ app.get('/api/ip2location', ip2locationHandler);
 app.get('/api/macchecker', macChecker);
 app.get('/api/asn-profile', asnProfileHandler);
 app.get('/api/asn-history', asnHistoryHandler);
+app.get('/api/ip-insight', ipInsightHandler);
 
 // 使用查询参数处理所有配置请求
 app.get('/api/configs', validateConfigs);

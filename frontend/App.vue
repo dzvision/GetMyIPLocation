@@ -9,7 +9,8 @@
         <i class="bi bi-arrow-left"></i> {{ t('asnprofile.Back') }}
       </button>
     </div>
-    <AsnProfile />
+    <AsnProfile v-if="currentStandalonePath === '/asnprofile'" />
+    <IpInsight v-else-if="currentStandalonePath === '/ipinsight'" />
   </div>
   <div id="mainpart" v-show="!isStandalonePage" class="container mt-5 jn-container">
     <div data-bs-spy="scroll" data-bs-target="#navbar-top" data-bs-root-margin="0px 0px -40%"
@@ -43,6 +44,7 @@ import DNSLeaks from './components/DnsLeaksTest.vue';
 import SpeedTest from './components/SpeedTest.vue';
 import AdvancedTools from './components/Advanced.vue';
 import AsnProfile from './components/advanced-tools/AsnProfile.vue';
+import IpInsight from './components/advanced-tools/IpInsight.vue';
 import Additional from './components/Additional.vue';
 import Footer from './components/Footer.vue';
 
@@ -77,7 +79,9 @@ const userPreferences = computed(() => store.userPreferences);
 const shouldRefreshEveryThing = computed(() => store.shouldRefreshEveryThing);
 const Status = computed(() => store.mountingStatus);
 const openedCard = computed(() => store.currentPath.id);
-const isStandalonePage = computed(() => store.currentPath.path === '/asnprofile');
+const STANDALONE_PATHS = ['/asnprofile', '/ipinsight'];
+const currentStandalonePath = computed(() => store.currentPath.path);
+const isStandalonePage = computed(() => STANDALONE_PATHS.includes(currentStandalonePath.value));
 
 // 关闭独立页回到首页
 const closeStandalonePage = () => {

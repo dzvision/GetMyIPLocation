@@ -26,6 +26,11 @@
               v-tooltip="{ title: t('Tooltips.CopyIP'), placement: 'right' }" :aria-label="'Copy ' + ipDataCards[mainIdx].ip">
               <i class="bi" :class="copiedStatus[ipDataCards[mainIdx].id] ? 'bi-clipboard-check-fill' : 'bi-clipboard-plus'"></i>
             </button>
+            <button class="jn-icon-btn" v-if="isValidIP(ipDataCards[mainIdx].ip)"
+              @click="openInIpInsight(ipDataCards[mainIdx].ip)"
+              v-tooltip="{ title: t('Tooltips.SearchInIPInsight'), placement: 'right' }" :aria-label="'Search ' + ipDataCards[mainIdx].ip + ' in IP Insight'">
+              <i class="bi bi-search"></i>
+            </button>
             <button class="jn-icon-btn" @click="refreshCard(ipDataCards[mainIdx], mainIdx)"
               v-tooltip="{ title: t('Tooltips.RefreshIPCard'), placement: 'right' }" :aria-label="'Refresh ' + ipDataCards[mainIdx].source">
               <i class="bi bi-arrow-clockwise"></i>
@@ -146,6 +151,11 @@
               v-tooltip="{ title: t('Tooltips.CopyIP'), placement: 'right' }" :aria-label="'Copy ' + ipDataCards[sourceIdx].ip">
               <i class="bi" :class="copiedStatus[ipDataCards[sourceIdx].id] ? 'bi-clipboard-check-fill' : 'bi-clipboard-plus'"></i>
             </button>
+            <button class="jn-icon-btn" v-if="isValidIP(ipDataCards[sourceIdx].ip)"
+              @click="openInIpInsight(ipDataCards[sourceIdx].ip)"
+              v-tooltip="{ title: t('Tooltips.SearchInIPInsight'), placement: 'right' }" :aria-label="'Search ' + ipDataCards[sourceIdx].ip + ' in IP Insight'">
+              <i class="bi bi-search"></i>
+            </button>
             <button class="jn-icon-btn" @click="refreshCard(ipDataCards[sourceIdx], sourceIdx)"
               v-tooltip="{ title: t('Tooltips.RefreshIPCard'), placement: 'right' }" :aria-label="'Refresh ' + ipDataCards[sourceIdx].source">
               <i class="bi bi-arrow-clockwise"></i>
@@ -163,6 +173,7 @@
 
 <script setup>
 import { ref, computed, onMounted, reactive, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useMainStore, IP_CARDS_TO_SHOW } from '@/store';
 import { useI18n } from 'vue-i18n';
 import { trackEvent } from '@/utils/use-analytics';
@@ -173,6 +184,14 @@ import { authenticatedFetch } from '@/utils/authenticated-fetch';
 
 
 const { t } = useI18n();
+const router = useRouter();
+
+// Open this IP in the full-page IP Insight tool with ?q= prefilled.
+const openInIpInsight = (ip) => {
+  if (!isValidIP(ip)) return;
+  trackEvent('Section', 'QueryInIPInsight', ip);
+  router.push({ path: '/ipinsight', query: { q: ip } });
+};
 
 // Store
 const store = useMainStore();
