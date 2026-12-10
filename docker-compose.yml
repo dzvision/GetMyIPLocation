@@ -1,11 +1,46 @@
-# docker compose up -d --build
-version: '3'
+# Default Compose: attach the container to the host's existing default bridge.
+# Run: docker compose up -d --build
+#
+# Need a new dedicated bridge network instead?
+#   1. Comment out `network_mode: bridge` below.
+#   2. Uncomment the `networks:` entry inside the service.
+#   3. Uncomment the top-level `networks:` block at the bottom.
+# `network_mode` and `networks` cannot be used together.
+
 services:
-    myip:
-        container_name: myip
-        build: .
-        stdin_open: true # docker run -i 交互模式
-        tty: true        # docker run -t 终端模式
-        restart: always # 重启策略 / on-failure:5 重启次数5次 / always 一直重启 / unless-stopped 除非停止 / no 从不重启
-        ports:
-            - "18966:18966"
+  getmyiplocation:
+    container_name: getmyiplocation
+    build: .
+    image: getmyiplocation:local
+    stdin_open: true # docker run -i 交互模式
+    tty: true        # docker run -t 终端模式
+    # 重启策略 / on-failure:5 重启次数5次 / always 一直重启 / unless-stopped 除非停止 / no 从不重启
+    restart: always
+    ports:
+      - "18966:18966"
+
+    # OPTION A (active): use the host's pre-existing default bridge.
+    network_mode: bridge
+    # OPTION B (commented): use the dedicated network defined at the bottom.
+    # networks:
+    #   - getmyiplocation-net
+
+    environment:
+      # localhost is allowed by default. Add your LAN IP or domain here when
+      # opening the UI from another machine, otherwise /api/* returns 403.
+      # i.e ALLOWED_DOMAINS:192.168.x.x
+      ALLOWED_DOMAINS: "${ALLOWED_DOMAINS:-127.0.0.1}"
+
+# OPTION B: create a new user-defined bridge network with an explicit subnet.
+# 如果你需要新建网络：注释掉上面的 `network_mode: bridge`，取消下面整段的注释。
+# networks:
+#   getmyiplocation-net:
+#     # Use the exact network name instead of <project>_getmyiplocation-net.
+#     name: getmyiplocation-net
+#     driver: bridge
+#     # Explicit IP range; change it if it conflicts with an existing network.
+#     ipam:
+#       driver: default
+#       config:
+#         - subnet: 172.28.0.0/16
+#           gateway: 172.28.0.1

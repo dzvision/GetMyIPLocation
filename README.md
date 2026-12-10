@@ -20,6 +20,7 @@ The fork keeps the original toolbox - IP cards, availability checks, WebRTC and 
 - **DNS leak test with 8 providers.** Four cards each pick a random primary source; a shared fallback chain retries with the others, and the card shows the provider that actually responded. Providers that return region data use it directly, while IP-only results are enriched through ipwho.is.
 - **Anonymity and line-type badges.** The IPv4 card reads ip-api's proxy/hosting/mobile flags to show a Detected / Not detected badge and, when applicable, a Datacenter / Wireless type badge.
 - **ASN Profile tool.** Keyless ASN lookup through RIPEstat and RDAP, plus ASN history on the IP cards.
+- **IP Insight page.** A full-page keyless multi-source comparison for any IP. Open it from the search icon next to an IP card or from Advanced Tools; `/api/ip-insight` proxies 10 public sources.
 
 ## IP sources
 
@@ -53,7 +54,7 @@ Cards 0, 1 and 4 (ip-api, ipwho.is, Vore.top) already carry their own geolocatio
 - Proxy rule test, DNS resolver and censorship check
 - ASN profile lookup (RIPEstat + RDAP) and ASN history on IP cards
 - Whois search, MAC address lookup and browser fingerprinting
-- Security checklist and a standalone IP query widget
+- Security checklist, a standalone IP query widget and the full-page IP Insight comparison
 - Dark mode, minimalist mode, PWA support and keyboard shortcuts
 - English and Chinese interface
 
@@ -130,6 +131,14 @@ The Dockerfile builds the frontend and starts both servers in the container. The
 docker compose up -d --build
 ```
 
+If you keep a custom Compose file elsewhere, run it with:
+
+```bash
+docker compose -f <file>.yml up -d --build
+```
+
+The bundled Compose file uses the host's default bridge network (`network_mode: bridge`) and the container name `getmyiplocation`. If you open the UI from an IP address or a custom domain, set `ALLOWED_DOMAINS` (for example `ALLOWED_DOMAINS=192.168.1.10 docker compose up -d`); `localhost` is allowed by default, and `/api/*` requests from other hosts are otherwise rejected by the referer check. If you need a user-defined bridge network with an explicit subnet, follow the commented OPTION B block inside `docker-compose.yml`: comment out `network_mode: bridge`, then uncomment the two `networks:` sections.
+
 ### Endpoint availability
 
 | Feature | Node.js / Docker | Netlify |
@@ -149,7 +158,7 @@ All variables are optional for the key-free setup.
 | --- | --- | --- |
 | `BACKEND_PORT` | `11966` | Backend port (Node.js/Docker only) |
 | `FRONTEND_PORT` | `18966` | Frontend port (Node.js/Docker only) |
-| `ALLOWED_DOMAINS` | empty | Extra allowed API domains, comma separated; Netlify adds the current host automatically |
+| `ALLOWED_DOMAINS` | empty (Compose sample: `127.0.0.1`) | Extra allowed API domains, comma separated; Netlify adds the current host automatically. Required for Node.js/Docker when accessing via an IP or custom domain |
 | `GOOGLE_MAP_API_KEY` | empty | Enables the location map |
 | `SECURITY_RATE_LIMIT` | `0` | Request limit per IP per 20 minutes, `0` disables it (Node.js/Docker only) |
 | `SECURITY_DELAY_AFTER` | `0` | Number of requests before slowdown starts, `0` disables it (Node.js/Docker only) |
@@ -161,7 +170,7 @@ All variables are optional for the key-free setup.
 
 ## API
 
-The Node.js backend and the Netlify Function expose the endpoints used by the frontend, for example `/api/ipapicom`, `/api/ipsb`, `/api/configs`, `/api/cfradar`, `/api/dnsresolver`, `/api/asn-profile`, `/api/asn-history`, `/api/whois`, `/api/macchecker` and `/api/map`.
+The Node.js backend and the Netlify Function expose the endpoints used by the frontend, for example `/api/ipapicom`, `/api/ipsb`, `/api/configs`, `/api/cfradar`, `/api/dnsresolver`, `/api/ip-insight`, `/api/asn-profile`, `/api/asn-history`, `/api/whois`, `/api/macchecker` and `/api/map`.
 
 ## Notes and limitations
 
@@ -179,6 +188,6 @@ The UI design also draws inspiration from [Sukka](https://ip.skk.moe)'s IP looku
 
 This repository began on 2024-04-11 as a snapshot of the upstream main branch at commit `fc53b936`, the main tip on that day and about five days before the first release tag `v3.6` (the `package.json` version was still `3.0.0`).
 
-The changes in this fork - key-free sources, geolocation provider trimming, the Netlify function adapter, the 8-provider DNS leak test, the anonymity badges, the ASN profile tool, the GetMyIPLocation rebrand and the later refactoring - were largely developed with AI assistance, as reflected in the commit history.
+The changes in this fork - key-free sources, geolocation provider trimming, the Netlify function adapter, the 8-provider DNS leak test, the anonymity badges, the ASN profile tool, the IP Insight page, the GetMyIPLocation rebrand and the later refactoring - were largely developed with AI assistance, as reflected in the commit history.
 
 This fork is distributed under the MIT License. See [LICENSE](LICENSE).

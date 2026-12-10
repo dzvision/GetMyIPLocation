@@ -20,6 +20,7 @@
 - **DNS 泄露检测升级为 8 个来源**：四张卡各自随机选择主源，失败时沿共享 fallback 链自动切换，卡片显示实际响应的来源；来源自带地区信息时直接使用，仅返回 IP 的走 ipwho.is 补查。
 - **匿名网络与线路类型徽章**：IPv4 主卡读取 ip-api 的 proxy / hosting / mobile，显示「检测到 / 未检测到」以及「数据中心 / 无线网络」徽章。
 - **ASN 档案工具**：基于 RIPEstat 与 RDAP 的免 Key ASN 查询，IP 卡片上另有 ASN 历史。
+- **IP 洞察页面**：整页对比任意 IP 的 10 个免 Key 数据源，可从 IP 卡片旁的搜索图标或高级工具进入；后端接口为 `/api/ip-insight`。
 
 ## IP 来源
 
@@ -53,7 +54,7 @@ HTTPS IPv4 回显接口按以下顺序尝试：`ipv4.icanhazip.com`、`api.ip.sb
 - 代理规则测试、DNS 解析器、封锁测试
 - ASN 档案查询（RIPEstat + RDAP）与 IP 卡片上的 ASN 历史
 - Whois 查询、MAC 地址查询、浏览器指纹
-- 网络安全检查清单、独立的 IP 查询小工具
+- 网络安全检查清单、独立的 IP 查询小工具，以及整页的 IP 洞察对比
 - 暗黑模式、简约模式、PWA、键盘快捷键
 - 中英文界面
 
@@ -130,6 +131,14 @@ Dockerfile 会构建前端并在容器内同时启动前后端服务。仓库自
 docker compose up -d --build
 ```
 
+如果你把配置拆到别的 Compose 文件，可以用：
+
+```bash
+docker compose -f <file>.yml up -d --build
+```
+
+自带的 Compose 默认使用宿主 bridge 网络（`network_mode: bridge`），容器名为 `getmyiplocation`。如果通过 IP 或自定义域名访问，需要设置 `ALLOWED_DOMAINS`（例如 `ALLOWED_DOMAINS=192.168.1.10 docker compose up -d`）；`localhost` 默认放行，其他来源的 `/api/*` 请求会被 referer 检查拒绝。若需要带固定子网的 user-defined bridge 网络，按 `docker-compose.yml` 中注释的 OPTION B 操作：注释掉 `network_mode: bridge`，再取消两处 `networks:` 的注释。
+
 ### 各部署方式的接口可用性
 
 | 功能 | Node.js / Docker | Netlify |
@@ -149,7 +158,7 @@ docker compose up -d --build
 | --- | --- | --- |
 | `BACKEND_PORT` | `11966` | 后端端口（仅 Node.js/Docker） |
 | `FRONTEND_PORT` | `18966` | 前端端口（仅 Node.js/Docker） |
-| `ALLOWED_DOMAINS` | 空 | 额外允许访问 API 的域名，逗号分隔；Netlify 会自动加入当前域名 |
+| `ALLOWED_DOMAINS` | 空（Compose 示例为 `127.0.0.1`） | 额外允许访问 API 的域名，逗号分隔；Netlify 会自动加入当前域名。Node.js/Docker 下通过 IP 或自定义域名访问时必须设置 |
 | `GOOGLE_MAP_API_KEY` | 空 | 开启位置地图 |
 | `SECURITY_RATE_LIMIT` | `0` | 每个 IP 每 20 分钟的请求上限，`0` 表示关闭（仅 Node.js/Docker） |
 | `SECURITY_DELAY_AFTER` | `0` | 开始延迟前的请求数，`0` 表示关闭（仅 Node.js/Docker） |
@@ -161,7 +170,7 @@ docker compose up -d --build
 
 ## API
 
-Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/api/ipapicom`、`/api/ipsb`、`/api/configs`、`/api/cfradar`、`/api/dnsresolver`、`/api/asn-profile`、`/api/asn-history`、`/api/whois`、`/api/macchecker` 和 `/api/map`。
+Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/api/ipapicom`、`/api/ipsb`、`/api/configs`、`/api/cfradar`、`/api/dnsresolver`、`/api/ip-insight`、`/api/asn-profile`、`/api/asn-history`、`/api/whois`、`/api/macchecker` 和 `/api/map`。
 
 ## 已知限制
 
@@ -179,6 +188,6 @@ Node.js 后端与 Netlify Function 都会暴露前端使用的接口，例如 `/
 
 本仓库始于 2024-04-11，是上游 main 分支 `fc53b936` 的快照——这是当天的主干最新提交，约 5 天后上游才发布第一个 release tag `v3.6`（当时 `package.json` 版本仍为 `3.0.0`）。
 
-本 fork 的改动——免 Key 数据源、地理库精简、Netlify Function 适配、8 源 DNS 泄露检测、匿名网络徽章、ASN 档案工具、GetMyIPLocation 品牌重塑及后续重构——主要由 AI 辅助完成，可参见提交历史。
+本 fork 的改动——免 Key 数据源、地理库精简、Netlify Function 适配、8 源 DNS 泄露检测、匿名网络徽章、ASN 档案工具、IP 洞察页面、GetMyIPLocation 品牌重塑及后续重构——主要由 AI 辅助完成，可参见提交历史。
 
 本 fork 以 MIT 许可证发布，详见 [LICENSE](LICENSE)。
